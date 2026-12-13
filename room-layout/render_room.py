@@ -314,7 +314,7 @@ for i in range(len(zs) - 1):
         fill_books(0.86, 1.26, z, gap, 2.88)
 
 # rug
-pbox("rug", 1.45, 2.75, 0.75, 2.2, 0.0, 0.012, M_RUG, bevel=0.004)
+pbox("rug", 1.5, 2.5, 0.75, 2.15, 0.0, 0.012, M_RUG, bevel=0.004)
 
 # -------------------------------------------------------------- lighting
 world = bpy.data.worlds.new("World")
