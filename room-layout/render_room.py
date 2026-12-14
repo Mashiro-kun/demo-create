@@ -151,7 +151,7 @@ box("wall_right_c", W, W + T, DOOR_Y0, DOOR_Y1, 2.0, H, M_WALL, bevel=0)
 box("door", W - 0.01, W + 0.03, DOOR_Y0, DOOR_Y1, 0, 2.0, M_DOOR, bevel=0.003)
 cyl("door_handle", W - 0.04, DOOR_Y1 - 0.08, 0.98, 1.02, 0.012, M_STEEL).rotation_euler = (0, math.pi / 2, 0)
 # closet block (front face at plan_y 1.05) with doors
-pbox("closet_side", CL_X0, CL_X0 + 0.03, 0, CL_PY1, 0, H, M_WALL, bevel=0)
+# (closet side face is provided by closet_back; a coincident box rendered black)
 pbox("closet_doors", CL_X0 + 0.03, W, CL_PY1 - 0.03, CL_PY1, 0, 2.0, M_CLOSET, bevel=0.002)
 pbox("closet_head", CL_X0, W, CL_PY1 - 0.03, CL_PY1, 2.0, H, M_WALL, bevel=0)
 pbox("closet_back", CL_X0, W, 0, CL_PY1 - 0.03, 0, H, M_WALL, bevel=0)
@@ -182,7 +182,7 @@ def mirror_new(before):
 
 # -------------------------------------------------------------- bed
 # Head against the top wall (far from the door). The side drawers would face the wall, so they are given up.
-FLIP = False
+FLIP = True   # head on the door-side wall: drawers face the room
 _before = set(bpy.data.objects.keys())
 BX0, BX1, BPY0, BPY1 = 0.03, 1.47, 0.03, 2.02
 pbox("bed_frame", BX0, BX1, BPY0 + 0.18, BPY1, 0.08, 0.3, M_BLACK, bevel=0.01)
@@ -212,7 +212,8 @@ for dpy in ((BPY0 + 0.45, BPY0 + 1.2) if FLIP else ()):
 if FLIP:
     mirror_new(_before)
 
-# -------------------------------------------------------------- gaming desk (top wall)
+# -------------------------------------------------------------- gaming desk (built on the top wall, then moved to the door-side wall)
+_g0 = set(bpy.data.objects.keys())
 GX0, GX1 = 1.52, 2.72
 DZ = 0.72
 pbox("gdesk_top", GX0, GX1, 0.02, 0.62, DZ - 0.03, DZ, M_BLACK_GLOSS, bevel=0.003)
@@ -254,14 +255,14 @@ for k in range(5):
     cyl("caster", CX + 0.3 * math.cos(a), CYB + 0.3 * math.sin(a), 0.0, 0.05, 0.025, M_BLACK)
 pbox("chair_seat", CX - 0.26, CX + 0.26, CPY - 0.24, CPY + 0.26, 0.42, 0.5, M_FABRIC, bevel=0.03, segs=4)
 back = pbox("chair_back", CX - 0.25, CX + 0.25, CPY + 0.18, CPY + 0.28, 0.5, 1.28, M_FABRIC, bevel=0.035, segs=4)
-back.rotation_euler = (math.radians(-12), 0, 0)
 back.location.z += 0.0
 pbox("chair_headrest", CX - 0.13, CX + 0.13, CPY + 0.24, CPY + 0.34, 1.12, 1.24, M_BLACK, bevel=0.03, segs=4)
 for sx in (CX - 0.3, CX + 0.26):
     pbox("armrest", sx, sx + 0.04, CPY - 0.15, CPY + 0.15, 0.66, 0.69, M_BLACK, bevel=0.01)
     pbox("armpost", sx + 0.005, sx + 0.035, CPY + 0.0, CPY + 0.04, 0.5, 0.66, M_STEEL)
 
-# -------------------------------------------------------------- dev standing desk, 140cm, door-side (bottom) wall
+_g1 = set(bpy.data.objects.keys())
+# -------------------------------------------------------------- dev standing desk, 140cm, far wall (shared with the 6.1-jo room)
 from mathutils import Matrix, Vector
 
 
@@ -291,8 +292,8 @@ def turn(before, pivot, angle):
 M_JARVIS = mat("jarvis_scr", (0, 0, 0), 0.3, emit=(0.15, 0.6, 1.0), strength=1.6)
 M_CODE = mat("code_scr", (0, 0, 0), 0.3, emit=(0.12, 0.16, 0.3), strength=1.2)
 SZ = 0.72
-DXc = 2.05                      # desk centre x (desk spans 1.35..2.75)
-F0 = 0.02                       # build frame: desk front at Blender y=0.02, wall side at 0.62, screens facing -y
+DXc = 2.03                      # desk centre x (desk spans 1.33..2.73)
+F0 = 2.28                       # desk front at Blender y=2.28 (plan 0.62), wall side at 2.88; screens face the room (-y)
 
 
 def L(lx, ly, z):
@@ -335,7 +336,12 @@ turn(_b, L(0.5, 0.27, 0), math.radians(28))
 lbox("dev_mat", (0.7, 0.3, 0.004), L(0, 0.157, SZ + 0.002), mat("felt_gray", (0.2, 0.2, 0.21), 1.0))
 lbox("dev_kb", (0.43, 0.13, 0.02), L(-0.11, 0.15, SZ + 0.014), M_BLACK)
 lbox("dev_mouse", (0.09, 0.12, 0.045), L(0.22, 0.15, SZ + 0.026), M_BLACK, bevel=0.02)
-turn(_dev, Vector((DXc, 0.32, 0)), math.pi)
+# move the gaming desk + chair to the door-side wall (180 deg about the room's mid-line)
+_M = Matrix.Translation((2.12, D / 2, 0)) @ Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Translation((-2.12, -D / 2, 0))
+bpy.context.view_layer.update()
+for _n in _g1 - _g0:
+    _o = bpy.data.objects[_n]
+    _o.matrix_world = _M @ _o.matrix_world
 
 # -------------------------------------------------------------- shelves (bottom-left)
 _before = set(bpy.data.objects.keys())
@@ -452,9 +458,9 @@ def shoot(name, loc, target, lens=14):
 
 views = sys.argv[4].split(",") if len(sys.argv) > 4 else ["view1", "view2", "view3"]
 if "view1" in views:  # toward bed, window and gaming desk
-    shoot("view1", (2.6, 0.8, 1.6), (1.6, 2.75, 0.9), lens=15)
+    shoot("view1", (1.65, 0.7, 1.6), (2.05, 2.8, 1.05), lens=16)
 if "view2" in views:  # from behind the gaming chair toward standing desk + shelves
-    shoot("view2", (2.05, 2.2, 1.55), (2.05, 0.3, 1.0), lens=15)
+    shoot("view2", (2.25, 2.0, 1.6), (1.3, 0.3, 0.85), lens=15)
 if "view3" in views:  # cutaway overview: hide ceiling and the two near walls
     for o in bpy.data.objects:
         if o.name.startswith(("ceiling", "wall_bottom", "skirt")):
