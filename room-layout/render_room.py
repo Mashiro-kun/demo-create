@@ -181,7 +181,8 @@ def mirror_new(before):
 
 
 # -------------------------------------------------------------- bed
-# Head against the bottom wall so the drawers (sleeper's right side) face the room.
+# Head against the top wall (far from the door). The side drawers would face the wall, so they are given up.
+FLIP = False
 _before = set(bpy.data.objects.keys())
 BX0, BX1, BPY0, BPY1 = 0.03, 1.47, 0.03, 2.02
 pbox("bed_frame", BX0, BX1, BPY0 + 0.18, BPY1, 0.08, 0.3, M_BLACK, bevel=0.01)
@@ -205,10 +206,11 @@ for k in range(6):
     bpy.context.object.data.materials.append(M_LEAF)
 
 # storage drawers on the room-facing side
-for dpy in (BPY0 + 0.45, BPY0 + 1.2):
+for dpy in ((BPY0 + 0.45, BPY0 + 1.2) if FLIP else ()):
     pbox("bed_drawer", BX1 - 0.005, BX1 + 0.005, dpy, dpy + 0.7, 0.1, 0.28, M_BLACK_GLOSS, bevel=0.003)
     pbox("drawer_handle", BX1 + 0.005, BX1 + 0.015, dpy + 0.25, dpy + 0.45, 0.24, 0.255, M_STEEL, bevel=0)
-mirror_new(_before)
+if FLIP:
+    mirror_new(_before)
 
 # -------------------------------------------------------------- gaming desk (top wall)
 GX0, GX1 = 1.52, 2.72
@@ -220,8 +222,10 @@ pbox("gdesk_bar", GX0 + 0.05, GX1 - 0.05, 0.08, 0.11, 0.55, 0.62, M_STEEL)
 pbox("deskmat", GX0 + 0.12, GX1 - 0.12, 0.2, 0.58, DZ, DZ + 0.003, M_FABRIC, bevel=0)
 # monitor on arm
 MX = (GX0 + GX1) / 2
-pbox("monitor", MX - 0.31, MX + 0.31, 0.12, 0.15, 1.0, 1.37, M_BLACK, bevel=0.004)
-pbox("monitor_screen", MX - 0.3, MX + 0.3, 0.15, 0.152, 1.01, 1.36, M_SCREEN, bevel=0)
+pbox("monitor", MX - 0.47, MX + 0.15, 0.12, 0.15, 1.0, 1.36, M_BLACK, bevel=0.004)
+pbox("monitor_screen", MX - 0.46, MX + 0.14, 0.15, 0.152, 1.01, 1.35, M_SCREEN, bevel=0)
+pbox("monitor_p", MX + 0.17, MX + 0.505, 0.12, 0.15, 0.91, 1.45, M_BLACK, bevel=0.004)
+pbox("monitor_p_screen", MX + 0.18, MX + 0.495, 0.15, 0.152, 0.92, 1.44, M_SCREEN, bevel=0)
 cyl("arm_pole", MX + 0.4, Y(0.06), DZ, 1.18, 0.015, M_STEEL)
 pbox("arm", MX, MX + 0.4, 0.06, 0.1, 1.15, 1.18, M_STEEL)
 # keyboard + mouse
@@ -229,8 +233,7 @@ pbox("keyboard", MX - 0.22, MX + 0.14, 0.33, 0.46, DZ + 0.003, DZ + 0.03, M_BLAC
 pbox("kb_glow", MX - 0.225, MX + 0.145, 0.325, 0.465, DZ + 0.003, DZ + 0.008, M_LED_RGB, bevel=0)
 pbox("mouse", MX + 0.24, MX + 0.3, 0.36, 0.46, DZ + 0.003, DZ + 0.04, M_BLACK, bevel=0.015, segs=4)
 # speakers
-for sx in (GX0 + 0.12, GX1 - 0.22):
-    pbox("speaker", sx, sx + 0.1, 0.06, 0.18, DZ, DZ + 0.18, M_BLACK, bevel=0.006)
+
 # LED strip behind desk (wall wash)
 pbox("led_strip", GX0 + 0.05, GX1 - 0.05, 0.0, 0.01, DZ + 0.02, DZ + 0.035, M_LED, bevel=0)
 # PC case under desk (right side)
@@ -258,23 +261,81 @@ for sx in (CX - 0.3, CX + 0.26):
     pbox("armrest", sx, sx + 0.04, CPY - 0.15, CPY + 0.15, 0.66, 0.69, M_BLACK, bevel=0.01)
     pbox("armpost", sx + 0.005, sx + 0.035, CPY + 0.0, CPY + 0.04, 0.5, 0.66, M_STEEL)
 
-# -------------------------------------------------------------- standing desk (bottom wall)
-SX0, SX1, SZ = 1.5, 2.7, 0.72  # lowered to seated height
-pbox("sdesk_top", SX0, SX1, 2.28, 2.88, SZ - 0.025, SZ, M_WOODTOP, bevel=0.003)
-for lx in (SX0 + 0.12, SX1 - 0.18):
-    pbox("sdesk_col", lx, lx + 0.06, 2.6, 2.68, 0.03, SZ - 0.025, M_STEEL)
-    pbox("sdesk_foot", lx - 0.01, lx + 0.07, 2.32, 2.86, 0.0, 0.03, M_STEEL)
-pbox("sdesk_beam", SX0 + 0.12, SX1 - 0.12, 2.6, 2.66, SZ - 0.08, SZ - 0.025, M_STEEL)
-# laptop
-lx = (SX0 + SX1) / 2
-pbox("laptop_base", lx - 0.17, lx + 0.17, 2.4, 2.63, SZ, SZ + 0.015, M_STEEL, bevel=0.003)
-lid = pbox("laptop_lid", lx - 0.17, lx + 0.17, 2.63, 2.645, SZ + 0.015, SZ + 0.25, M_STEEL, bevel=0.003)
-pbox("laptop_screen", lx - 0.16, lx + 0.16, 2.625, 2.63, SZ + 0.025, SZ + 0.24, M_SCREEN, bevel=0)
-# desk lamp
-cyl("dl_base", SX1 - 0.15, Y(2.75), SZ, SZ + 0.02, 0.07, M_STEEL)
-cyl("dl_pole", SX1 - 0.15, Y(2.75), SZ + 0.02, SZ + 0.45, 0.008, M_STEEL)
-cyl("dl_head", SX1 - 0.15, Y(2.68), SZ + 0.43, SZ + 0.47, 0.06, mat("dl_light", (0.02, 0.02, 0.02), 0.4, emit=(1, 0.75, 0.5), strength=1.2))
-pbox("mug", SX0 + 0.15, SX0 + 0.23, 2.45, 2.53, SZ, SZ + 0.1, M_BLACK_GLOSS, bevel=0.01)
+# -------------------------------------------------------------- dev standing desk, 140cm, door-side (bottom) wall
+from mathutils import Matrix, Vector
+
+
+def lbox(name, dims, loc, m, rz=0.0, bevel=0.003):
+    bpy.ops.mesh.primitive_cube_add(location=loc)
+    o = bpy.context.object
+    o.name = name
+    o.scale = (dims[0] / 2, dims[1] / 2, dims[2] / 2)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    o.rotation_euler = (0, 0, rz)
+    if bevel:
+        mod = o.modifiers.new("bev", "BEVEL")
+        mod.width = bevel
+        mod.segments = 2
+    o.data.materials.append(m)
+    return o
+
+
+def turn(before, pivot, angle):
+    M = Matrix.Translation(pivot) @ Matrix.Rotation(angle, 4, "Z") @ Matrix.Translation(-Vector(pivot))
+    bpy.context.view_layer.update()
+    for o in bpy.data.objects:
+        if o.name not in before:
+            o.matrix_world = M @ o.matrix_world
+
+
+M_JARVIS = mat("jarvis_scr", (0, 0, 0), 0.3, emit=(0.15, 0.6, 1.0), strength=1.6)
+M_CODE = mat("code_scr", (0, 0, 0), 0.3, emit=(0.12, 0.16, 0.3), strength=1.2)
+SZ = 0.72
+DXc = 2.05                      # desk centre x (desk spans 1.35..2.75)
+F0 = 0.02                       # build frame: desk front at Blender y=0.02, wall side at 0.62, screens facing -y
+
+
+def L(lx, ly, z):
+    return Vector((DXc + lx, F0 + ly, z))
+
+
+def screen(name, w, h, c, m_scr):
+    lbox(name, (w, 0.025, h), c, M_BLACK)
+    lbox(name + "_scr", (w - 0.012, 0.002, h - 0.014), c + Vector((0, -0.0135, 0)), m_scr, bevel=0)
+
+
+_dev = set(bpy.data.objects.keys())
+lbox("sdesk_top", (1.4, 0.6, 0.025), L(0, 0.3, SZ - 0.0125), M_BLACK_GLOSS)
+for lx in (-0.52, 0.52):
+    lbox("sdesk_col", (0.07, 0.05, SZ - 0.07), L(lx, 0.38, (SZ - 0.07) / 2 + 0.03), M_STEEL)
+    lbox("sdesk_foot", (0.08, 0.56, 0.03), L(lx, 0.3, 0.015), M_STEEL)
+lbox("sdesk_beam", (1.04, 0.06, 0.05), L(0, 0.38, SZ - 0.06), M_STEEL)
+lbox("sdesk_led", (1.3, 0.01, 0.012), L(0, 0.6, SZ + 0.01), M_LED, bevel=0)
+# centre 24" low, wings 21.5" raised and angled, Jarvis on top
+CB = SZ + 0.13
+screen("dev_center", 0.54, 0.32, L(0, 0.47, CB + 0.16), M_CODE)
+for sgn in (-1, 1):
+    _b = set(bpy.data.objects.keys())
+    edge = L(sgn * 0.276, 0.47, SZ + 0.27 + 0.145)
+    screen("dev_wing", 0.49, 0.29, edge + Vector((sgn * 0.245, 0, 0)), M_CODE)
+    turn(_b, edge, -sgn * math.radians(30))
+screen("dev_jarvis", 0.54, 0.32, L(0, 0.49, CB + 0.32 + 0.05 + 0.16), M_JARVIS)
+cyl("dev_pole", DXc, F0 + 0.595, SZ, SZ + 0.95, 0.02, M_STEEL)
+# MacBook (open, turned in) under the left wing, iPad under the right wing
+_b = set(bpy.data.objects.keys())
+lbox("mac_base", (0.304, 0.215, 0.015), L(-0.5, 0.27, SZ + 0.04), M_STEEL)
+lbox("mac_lid", (0.304, 0.008, 0.205), L(-0.5, 0.385, SZ + 0.15), M_STEEL)
+lbox("mac_scr", (0.285, 0.002, 0.185), L(-0.5, 0.38, SZ + 0.15), mat("mac_scr", (0, 0, 0), 0.3, emit=(0.7, 0.7, 0.75), strength=1.0), bevel=0)
+turn(_b, L(-0.5, 0.27, 0), math.radians(-28))
+_b = set(bpy.data.objects.keys())
+lbox("ipad", (0.25, 0.008, 0.178), L(0.5, 0.27, SZ + 0.11), M_STEEL)
+lbox("ipad_scr", (0.235, 0.002, 0.163), L(0.5, 0.265, SZ + 0.11), M_CODE, bevel=0)
+turn(_b, L(0.5, 0.27, 0), math.radians(28))
+# mat, keyboard, trackball
+lbox("dev_mat", (0.7, 0.3, 0.004), L(0, 0.157, SZ + 0.002), M_RUG)
+lbox("dev_kb", (0.43, 0.13, 0.02), L(-0.11, 0.15, SZ + 0.014), M_BLACK)
+lbox("dev_mouse", (0.09, 0.12, 0.045), L(0.22, 0.15, SZ + 0.026), M_BLACK, bevel=0.02)
+turn(_dev, Vector((DXc, 0.32, 0)), math.pi)
 
 # -------------------------------------------------------------- shelves (bottom-left)
 _before = set(bpy.data.objects.keys())
@@ -332,7 +393,8 @@ for i in range(len(zs) - 1):
     else:
         fill_books(0.86, 1.26, z, gap, 2.88)
 
-mirror_new(_before)
+if FLIP:
+    mirror_new(_before)
 
 # rug
 pbox("rug", 1.5, 2.5, 0.42, 2.42, 0.0, 0.012, M_RUG, bevel=0.004)
@@ -390,9 +452,9 @@ def shoot(name, loc, target, lens=14):
 
 views = sys.argv[4].split(",") if len(sys.argv) > 4 else ["view1", "view2", "view3"]
 if "view1" in views:  # toward bed, window and gaming desk
-    shoot("view1", (2.35, 0.35, 1.65), (1.2, 2.6, 0.7), lens=15)
+    shoot("view1", (2.6, 0.8, 1.6), (1.6, 2.75, 0.9), lens=15)
 if "view2" in views:  # from behind the gaming chair toward standing desk + shelves
-    shoot("view2", (2.3, 2.15, 1.7), (1.1, 0.2, 0.75), lens=15)
+    shoot("view2", (2.05, 2.2, 1.55), (2.05, 0.3, 1.0), lens=15)
 if "view3" in views:  # cutaway overview: hide ceiling and the two near walls
     for o in bpy.data.objects:
         if o.name.startswith(("ceiling", "wall_bottom", "skirt")):
