@@ -302,56 +302,53 @@ def monitor(name, w, h, center, img, tilt=0.0, strength=1.5, halo=True):
     screen_plane(name + "_screen", w - 0.01, h - 0.012, center + R @ Vector((0, -0.013, 0.001)), -tilt, img, strength)
 
 
-# -------------------------------------------------------------- layout inspired by the reference: laptop in the middle,
-# two landscape monitors either side angled in, two more landscape monitors up top tilted down, tablet at the side.
-SW, SH = 0.54, 0.325          # 24" landscape
-SIDE_ANG = math.radians(20)
-SIDE_BOTTOM = DZ + 0.12
-SIDE_Y = 0.44
-INNER = 0.17                  # half gap left for the laptop
-side_c = {}
-for sgn, nm, kind, seed in ((-1, "left", "ide", 31), (1, "right", "code", 32)):
+# -------------------------------------------------------------- one row of three 21.5" monitors above a low MacBook
+SW, SH = 0.49, 0.29           # 21.5" landscape
+ROW_B = DZ + 0.27             # bottom edge: clears the MacBook lid
+ROW_Y = 0.47
+OFFX = -0.03                  # nudge left: the door swings near the right end
+SIDE_ANG = math.radians(32)
+CC = Vector((OFFX, ROW_Y, ROW_B + SH / 2))
+monitor("center", SW, SH, CC, ui_image("center_img", 1600, 950, 51, "ide"))
+obox("lightbar", (0.42, 0.035, 0.022), CC + Vector((0, -0.008, SH / 2 + 0.013)), M_BLACK, bevel=0.004)
+obox("lightbar_led", (0.39, 0.02, 0.002), CC + Vector((0, -0.012, SH / 2 + 0.001)), M_LIGHTBAR, bevel=0)
+bpy.ops.object.light_add(type="AREA", location=CC + Vector((0, -0.05, SH / 2)))
+lb = bpy.context.object
+lb.data.shape = "RECTANGLE"
+lb.data.size, lb.data.size_y = 0.39, 0.03
+lb.data.energy = 6
+lb.data.color = (1.0, 0.8, 0.6)
+lb.rotation_euler = (math.radians(25), 0, 0)
+for sgn, nm, seed in ((-1, "left", 52), (1, "right", 53)):
     _b = set(bpy.data.objects.keys())
-    edge = Vector((sgn * INNER, SIDE_Y, SIDE_BOTTOM + SH / 2))
-    monitor(nm, SW, SH, edge + Vector((sgn * SW / 2, 0, 0)), ui_image(nm + "_img", 1600, 960, seed, kind))
+    edge = Vector((OFFX + sgn * (SW / 2 + 0.006), ROW_Y, CC.z))
+    monitor(nm, SW, SH, edge + Vector((sgn * SW / 2, 0, 0)), ui_image(nm + "_img", 1600, 950, seed, "code"))
     rotate_group(_b, edge, -sgn * SIDE_ANG)
-    side_c[nm] = edge + Matrix.Rotation(-sgn * SIDE_ANG, 3, "Z") @ Vector((sgn * SW / 2, 0, 0))
 
-# top row: two monitors over the side ones, a gap in the middle, tilted down and angled in
-TOP_TILT = math.radians(16)
-TOP_ANG = math.radians(14)
-TB = SIDE_BOTTOM + SH + 0.05
-top_c = {}
-for i, sgn in enumerate((-1, 1)):
-    _b = set(bpy.data.objects.keys())
-    edge = Vector((sgn * 0.035, SIDE_Y + 0.06, TB + SH / 2))
-    monitor(f"top{i}", SW, SH, edge + Vector((sgn * SW / 2, 0, 0)), ui_image(f"dash{i}", 1600, 950, 40 + i, "dash" if i else "logs"), tilt=TOP_TILT)
-    rotate_group(_b, edge, -sgn * TOP_ANG)
-
-# one pole behind the laptop with four arms
-PX, PY = 0.0, 0.595
+# one pole behind the centre monitor, three arms
+PX, PY = OFFX, 0.595
 obox("clamp", (0.08, 0.08, 0.05), (PX, PY, DZ + 0.025), M_STEEL, bevel=0.004)
-POLE_TOP = TB + SH / 2 + 0.06
+POLE_TOP = CC.z + 0.12
 cyl("pole", (PX, PY, (DZ + POLE_TOP) / 2), 0.02, POLE_TOP - DZ, M_STEEL)
 cyl("pole_cap", (PX, PY, POLE_TOP), 0.024, 0.014, M_STEEL)
 bpy.context.view_layer.update()
-for n, z in (("left_back", SIDE_BOTTOM + SH / 2), ("right_back", SIDE_BOTTOM + SH / 2 - 0.03),
-             ("top0_back", TB + SH / 2), ("top1_back", TB + SH / 2 - 0.03)):
+rod("arm_c", (PX, PY, CC.z), (CC.x, CC.y + 0.05, CC.z), 0.013, M_STEEL)
+for n, z in (("left_back", CC.z + 0.03), ("right_back", CC.z - 0.03)):
     t = bpy.data.objects[n].matrix_world.translation
-    mid = Vector(((PX + t.x) / 2, 0.605, z))
+    mid = Vector(((PX + t.x) / 2, 0.6, z))
     rod("arm", (PX, PY, z), mid, 0.013, M_STEEL)
     rod("arm", mid, (t.x, t.y + 0.02, z), 0.013, M_STEEL)
     cyl("arm_joint", mid, 0.018, 0.03, M_STEEL)
 
-# small speakers under the side monitors (like the 2nd reference)
-for sx in (-0.5, 0.5):
-    obox("speaker", (0.08, 0.08, 0.095), (sx, 0.5, DZ + 0.0475), M_BLACK, bevel=0.012, segs=4)
-    cyl("speaker_cone", (sx, 0.459, DZ + 0.05), 0.026, 0.004, M_STEEL, rot=(math.pi / 2, 0, 0))
+# small speakers under the side monitors
+for sx in (-0.46, 0.42):
+    obox("speaker", (0.08, 0.08, 0.11), (sx, 0.42, DZ + 0.055), M_BLACK, bevel=0.012, segs=4)
+    cyl("speaker_cone", (sx, 0.379, DZ + 0.06), 0.026, 0.004, M_STEEL, rot=(math.pi / 2, 0, 0))
 
-# -------------------------------------------------------------- MacBook on a stand, centre
-SC = Vector((0.0, 0.39, 0))
-STAND_H = 0.13
-TILT = math.radians(12)
+# -------------------------------------------------------------- MacBook on a very low stand, centre, under the row
+SC = Vector((OFFX, 0.36, 0))
+STAND_H = 0.045
+TILT = math.radians(10)
 R = Matrix.Rotation(TILT, 3, "X")
 for sx in (-0.08, 0.08):
     obox("stand_leg", (0.012, 0.16, STAND_H), (SC.x + sx, SC.y + 0.02, DZ + STAND_H / 2), M_ALU_DARK, bevel=0.003)
@@ -361,20 +358,20 @@ bc = pc + R @ Vector((0, 0, 0.0105))
 obox("mac_base", (0.304, 0.215, 0.015), bc, M_ALU, rot_x=TILT, bevel=0.004)
 obox("mac_keys", (0.27, 0.11, 0.001), bc + R @ Vector((0, 0.035, 0.008)), M_KEY, rot_x=TILT, bevel=0)
 hinge = bc + R @ Vector((0, 0.1075, 0.0075))
-LEAN = math.radians(12)
+LEAN = math.radians(10)
 RS = Matrix.Rotation(-LEAN, 3, "X")
 obox("mac_lid", (0.304, 0.006, 0.205), hinge + RS @ Vector((0, 0.003, 0.1025)), M_ALU, rot_x=-LEAN, bevel=0.003)
 obox("mac_bezel", (0.296, 0.001, 0.197), hinge + RS @ Vector((0, -0.0002, 0.1025)), M_GLASS_BLACK, rot_x=-LEAN, bevel=0)
-screen_plane("mac_screen", 0.285, 0.185, hinge + RS @ Vector((0, -0.0012, 0.104)), LEAN, ui_image("mac_img", 1000, 650, 33, "code"), 1.3)
+screen_plane("mac_screen", 0.285, 0.185, hinge + RS @ Vector((0, -0.0012, 0.104)), LEAN, ui_image("mac_img", 1000, 650, 54, "chat"), 1.2)
 
 # -------------------------------------------------------------- iPad on a stand, right of the mat
-IP = Vector((0.47, 0.27, DZ + 0.035))
+IP = Vector((0.47, 0.25, DZ + 0.035))
 ILEAN = math.radians(25)
-obox("ipad_stand_base", (0.1, 0.12, 0.008), (0.47, 0.3, DZ + 0.004), M_ALU_DARK, bevel=0.003)
-obox("ipad_stand_arm", (0.04, 0.008, 0.06), (0.47, 0.31, DZ + 0.03), M_ALU_DARK, rot_x=-math.radians(30), bevel=0.002)
+obox("ipad_stand_base", (0.1, 0.12, 0.008), (0.47, 0.28, DZ + 0.004), M_ALU_DARK, bevel=0.003)
+obox("ipad_stand_arm", (0.04, 0.008, 0.06), (0.47, 0.29, DZ + 0.03), M_ALU_DARK, rot_x=-math.radians(30), bevel=0.002)
 obox("ipad", (0.25, 0.006, 0.178), IP + Matrix.Rotation(-ILEAN, 3, "X") @ Vector((0, 0, 0.089)), M_ALU_DARK, rot_x=-ILEAN, bevel=0.006)
 screen_plane("ipad_screen", 0.235, 0.163, IP + Matrix.Rotation(-ILEAN, 3, "X") @ Vector((0, -0.0035, 0.089)), ILEAN,
-             ui_image("ipad_img", 1000, 700, 34, "dash"), 1.1)
+             ui_image("ipad_img", 1000, 700, 55, "code"), 1.1)
 
 # -------------------------------------------------------------- keyboard (slim, graphite)
 KC = Vector((-0.24, 0.15, DZ + 0.004))
@@ -472,6 +469,6 @@ def shoot(name, loc, target, lens):
 
 views = sys.argv[4].split(",") if len(sys.argv) > 4 else ["desk1", "desk2"]
 if "desk1" in views:   # three-quarter view from the seat
-    shoot("desk1", (0.75, -1.2, 1.5), (0.0, 0.35, 1.1), 22)
+    shoot("desk1", (0.7, -1.1, 1.4), (-0.03, 0.35, 0.98), 24)
 if "desk2" in views:   # top-down-ish view of the surface
-    shoot("desk2", (0.0, -0.85, 1.22), (0.0, 0.45, 1.12), 18)
+    shoot("desk2", (-0.03, -0.85, 1.2), (-0.03, 0.45, 1.0), 20)
