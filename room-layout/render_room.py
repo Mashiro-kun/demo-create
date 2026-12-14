@@ -241,7 +241,7 @@ for sx in (CX - 0.3, CX + 0.26):
     pbox("armpost", sx + 0.005, sx + 0.035, CPY + 0.0, CPY + 0.04, 0.5, 0.66, M_STEEL)
 
 # -------------------------------------------------------------- standing desk (bottom wall)
-SX0, SX1, SZ = 1.5, 2.7, 1.02
+SX0, SX1, SZ = 1.5, 2.7, 0.72  # lowered to seated height
 pbox("sdesk_top", SX0, SX1, 2.28, 2.88, SZ - 0.025, SZ, M_WOODTOP, bevel=0.003)
 for lx in (SX0 + 0.12, SX1 - 0.18):
     pbox("sdesk_col", lx, lx + 0.06, 2.6, 2.68, 0.03, SZ - 0.025, M_STEEL)
@@ -314,7 +314,7 @@ for i in range(len(zs) - 1):
         fill_books(0.86, 1.26, z, gap, 2.88)
 
 # rug
-pbox("rug", 1.5, 2.5, 0.75, 2.15, 0.0, 0.012, M_RUG, bevel=0.004)
+pbox("rug", 1.5, 2.5, 0.42, 2.42, 0.0, 0.012, M_RUG, bevel=0.004)
 
 # -------------------------------------------------------------- lighting
 world = bpy.data.worlds.new("World")
