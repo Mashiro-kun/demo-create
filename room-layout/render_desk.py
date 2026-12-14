@@ -182,8 +182,10 @@ obox("wall", (6, 0.1, 3), (0, WALL_Y + 0.05, 1.5), M_WALL, bevel=0)
 obox("wall_side", (0.1, 3, 3), (-1.3, -0.9, 1.5), M_WALL, bevel=0)
 
 # -------------------------------------------------------------- standing desk
-DESK_W = 1.4
 VAR = sys.argv[5] if len(sys.argv) > 5 else "C"
+COMPACT = VAR == "D"          # D: 125cm desk on the bed-head wall
+DESK_W = 1.25 if COMPACT else 1.4
+MAT_W = 0.6 if COMPACT else 0.7
 obox("desk_top", (DESK_W, 0.6, 0.025), (0, 0.3, DZ - 0.0125), M_WALNUT, bevel=0.003)
 for lx in (-(DESK_W / 2 - 0.18), DESK_W / 2 - 0.18):
     obox("desk_col", (0.07, 0.05, DZ - 0.07), (lx, 0.38, (DZ - 0.07) / 2 + 0.03), M_STEEL)
@@ -330,7 +332,7 @@ SW2, SH2 = 0.49, 0.29         # wings 21.5"
 CENTER_B = DZ + 0.13
 SIDE_B = DZ + 0.27            # high enough for the MacBook / iPad underneath
 ROW_Y = 0.47
-WING = math.radians(30)
+WING = math.radians(40 if COMPACT else 30)
 CC = Vector((0.0, ROW_Y, CENTER_B + CH / 2))
 monitor("center", CW, CH, CC, ui_image("center_img", 1600, 950, 51, "ide"))
 obox("lightbar", (0.42, 0.035, 0.022), CC + Vector((0, -0.008, CH / 2 + 0.013)), M_BLACK, bevel=0.004)
@@ -369,7 +371,7 @@ for n, z in (("left_back", SIDE_B + SH2 / 2 + 0.02), ("right_back", SIDE_B + SH2
 
 # -------------------------------------------------------------- MacBook, open, on a low stand turned inward (left wing)
 _b = set(bpy.data.objects.keys())
-SC = Vector((-0.5, 0.27, 0))
+SC = Vector((-0.45 if COMPACT else -0.5, 0.27, 0))
 obox("boyata_base", (0.2, 0.18, 0.01), (SC.x, SC.y + 0.01, DZ + 0.005), M_ALU_DARK, bevel=0.003)
 obox("boyata_post", (0.04, 0.03, 0.02), (SC.x, SC.y + 0.06, DZ + 0.02), M_ALU_DARK, bevel=0.003)
 pc = Vector((SC.x, SC.y, DZ + 0.033))
@@ -384,21 +386,21 @@ RS = Matrix.Rotation(-LEAN, 3, "X")
 obox("mac_lid", (0.304, 0.006, 0.205), hinge + RS @ Vector((0, 0.003, 0.1025)), M_ALU, rot_x=-LEAN, bevel=0.003)
 obox("mac_bezel", (0.296, 0.001, 0.197), hinge + RS @ Vector((0, -0.0002, 0.1025)), M_GLASS_BLACK, rot_x=-LEAN, bevel=0)
 screen_plane("mac_screen", 0.285, 0.185, hinge + RS @ Vector((0, -0.0012, 0.104)), LEAN, ui_image("mac_img", 1000, 650, 54, "chat"), 1.2)
-rotate_group(_b, SC, math.radians(-28))
+rotate_group(_b, SC, math.radians(-40 if COMPACT else -28))
 
 # -------------------------------------------------------------- iPad on a low stand turned inward (right wing)
 _b = set(bpy.data.objects.keys())
-IP = Vector((0.5, 0.25, DZ + 0.03))
+IP = Vector((0.45 if COMPACT else 0.5, 0.25, DZ + 0.03))
 ILEAN = math.radians(28)
 obox("ipad_stand_base", (0.12, 0.12, 0.008), (IP.x, IP.y + 0.04, DZ + 0.004), M_ALU_DARK, bevel=0.003)
 obox("ipad_stand_arm", (0.05, 0.008, 0.05), (IP.x, IP.y + 0.05, DZ + 0.025), M_ALU_DARK, rot_x=-math.radians(30), bevel=0.002)
 obox("ipad", (0.25, 0.006, 0.178), IP + Matrix.Rotation(-ILEAN, 3, "X") @ Vector((0, 0, 0.089)), M_ALU_DARK, rot_x=-ILEAN, bevel=0.006)
 screen_plane("ipad_screen", 0.235, 0.163, IP + Matrix.Rotation(-ILEAN, 3, "X") @ Vector((0, -0.0035, 0.089)), ILEAN,
              ui_image("ipad_img", 1000, 700, 55, "code"), 1.1)
-rotate_group(_b, IP, math.radians(28))
+rotate_group(_b, IP, math.radians(40 if COMPACT else 28))
 
 # -------------------------------------------------------------- keyboard (slim, graphite)
-KC = Vector((-0.11, 0.15, DZ + 0.004))
+KC = Vector((-0.07 if COMPACT else -0.11, 0.15, DZ + 0.004))
 KT = math.radians(3)
 obox("kb_body", (0.43, 0.132, 0.014), KC + Vector((0, 0, 0.009)), M_GRAPHITE, rot_x=KT, bevel=0.004)
 pitch = 0.0192
@@ -418,9 +420,9 @@ for ri, row in enumerate(rows):
         x += w
 
 # -------------------------------------------------------------- mouse pad + trackball mouse (right)
-obox("pad_edge", (0.706, 0.306, 0.0035), (0.0, 0.157, DZ + 0.00175), M_BLACK, bevel=0.012, segs=4)
-obox("mousepad", (0.7, 0.3, 0.004), (0.0, 0.157, DZ + 0.002), M_PAD, bevel=0.012, segs=4)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0.235, 0.15, DZ + 0.004))
+obox("pad_edge", (MAT_W + 0.006, 0.306, 0.0035), (0.0, 0.157, DZ + 0.00175), M_BLACK, bevel=0.012, segs=4)
+obox("mousepad", (MAT_W, 0.3, 0.004), (0.0, 0.157, DZ + 0.002), M_PAD, bevel=0.012, segs=4)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0.21 if COMPACT else 0.235, 0.15, DZ + 0.004))
 mouse = bpy.context.object
 mouse.name = "trackball_body"
 mouse.scale = (0.05, 0.068, 0.034)
@@ -430,10 +432,10 @@ for v in mouse.data.vertices:
         v.co.z *= 0.15
 bpy.ops.object.shade_smooth()
 mouse.data.materials.append(M_GRAPHITE)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0175, segments=48, ring_count=24, location=(0.193, 0.13, DZ + 0.026))
+bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0175, segments=48, ring_count=24, location=(0.168 if COMPACT else 0.193, 0.13, DZ + 0.026))
 bpy.ops.object.shade_smooth()
 bpy.context.object.data.materials.append(M_BALL)
-cyl("ball_ring", (0.196, 0.13, DZ + 0.026), 0.0195, 0.006, M_BLACK, rot=(0, math.radians(80), 0))
+cyl("ball_ring", (0.171 if COMPACT else 0.196, 0.13, DZ + 0.026), 0.0195, 0.006, M_BLACK, rot=(0, math.radians(80), 0))
 
 # -------------------------------------------------------------- long armrest clamped to the front edge
 M_LEATHER = mat("pu_leather", (0.012, 0.012, 0.013), 0.42)
@@ -444,8 +446,8 @@ for ax in (-0.32, 0.28):
     obox("armrest_clamp_v", (0.06, 0.012, 0.045), (ax, 0.13, DZ - 0.05), M_STEEL, bevel=0.002)
 
 # -------------------------------------------------------------- small props
-cyl("mug", (0.62, 0.08, DZ + 0.05), 0.04, 0.1, M_MUG)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.025, minor_radius=0.006, location=(0.665, 0.08, DZ + 0.055), rotation=(math.pi / 2, 0, 0))
+cyl("mug", (0.55 if COMPACT else 0.62, 0.08, DZ + 0.05), 0.04, 0.1, M_MUG)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.025, minor_radius=0.006, location=(0.595 if COMPACT else 0.665, 0.08, DZ + 0.055), rotation=(math.pi / 2, 0, 0))
 bpy.context.object.data.materials.append(M_MUG)
 cyl("pot", (-0.63, 0.55, DZ + 0.03), 0.04, 0.06, M_POT)
 for k in range(14):
