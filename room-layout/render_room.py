@@ -332,7 +332,7 @@ lbox("ipad", (0.25, 0.008, 0.178), L(0.5, 0.27, SZ + 0.11), M_STEEL)
 lbox("ipad_scr", (0.235, 0.002, 0.163), L(0.5, 0.265, SZ + 0.11), M_CODE, bevel=0)
 turn(_b, L(0.5, 0.27, 0), math.radians(28))
 # mat, keyboard, trackball
-lbox("dev_mat", (0.7, 0.3, 0.004), L(0, 0.157, SZ + 0.002), M_RUG)
+lbox("dev_mat", (0.7, 0.3, 0.004), L(0, 0.157, SZ + 0.002), mat("felt_gray", (0.2, 0.2, 0.21), 1.0))
 lbox("dev_kb", (0.43, 0.13, 0.02), L(-0.11, 0.15, SZ + 0.014), M_BLACK)
 lbox("dev_mouse", (0.09, 0.12, 0.045), L(0.22, 0.15, SZ + 0.026), M_BLACK, bevel=0.02)
 turn(_dev, Vector((DXc, 0.32, 0)), math.pi)

@@ -145,15 +145,15 @@ nt = M_PAD.node_tree
 b = nt.nodes["Principled BSDF"]
 b.inputs["Roughness"].default_value = 0.95
 n1 = nt.nodes.new("ShaderNodeTexNoise")
-n1.inputs["Scale"].default_value = 260
+n1.inputs["Scale"].default_value = 600
 n1.inputs["Detail"].default_value = 6
 ramp = nt.nodes.new("ShaderNodeValToRGB")
 ramp.color_ramp.elements[0].position = 0.45
-ramp.color_ramp.elements[0].color = (0.008, 0.008, 0.009, 1)
+ramp.color_ramp.elements[0].color = (0.12, 0.12, 0.125, 1)
 ramp.color_ramp.elements[1].position = 0.62
-ramp.color_ramp.elements[1].color = (0.1, 0.1, 0.105, 1)
+ramp.color_ramp.elements[1].color = (0.26, 0.26, 0.27, 1)
 bump = nt.nodes.new("ShaderNodeBump")
-bump.inputs["Strength"].default_value = 0.6
+bump.inputs["Strength"].default_value = 0.25
 nt.links.new(n1.outputs["Fac"], ramp.inputs["Fac"])
 nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
 nt.links.new(n1.outputs["Fac"], bump.inputs["Height"])
