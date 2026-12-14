@@ -240,6 +240,25 @@ def ui_image(name, w, h, seed, kind="ide"):
             bh = random.randint(30, 200)
             x = 30 + i * int((w - 60) / 22)
             a[h - 40 - bh:h - 40, x:x + int((w - 60) / 22) - 6] = (0.25, 0.55, 0.95, 1)
+    elif kind == "jarvis":
+        a[:, :] = (0.01, 0.02, 0.035, 1)
+        yy, xx = np.mgrid[0:h, 0:w]
+        cx, cy = w // 2, h // 2
+        d = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
+        ang = np.arctan2(yy - cy, xx - cx)
+        cyan = np.array([0.25, 0.8, 1.0, 1.0], dtype=np.float32)
+        glow = np.exp(-d / (h * 0.09)) * 0.9
+        a[:, :, :3] += glow[..., None] * cyan[:3] * 0.6
+        for r, wdt, dash in ((h * 0.1, 3, 0), (h * 0.17, 6, 12), (h * 0.24, 2, 0), (h * 0.31, 10, 40), (h * 0.36, 2, 0)):
+            ring = np.abs(d - r) < wdt
+            if dash:
+                ring &= (np.floor((ang + np.pi) / (2 * np.pi) * dash) % 2) == 0
+            a[ring] = cyan
+        wave = (np.abs(yy - (h * 0.86 + 18 * np.sin(xx / 23.0) * np.sin(xx / 97.0))) < 2) & (xx > w * 0.2) & (xx < w * 0.8)
+        a[wave] = cyan
+        for k in range(6):
+            a[40 + k * 26:48 + k * 26, 40:40 + random.randint(80, 200)] = (0.25, 0.6, 0.8, 1)
+            a[40 + k * 26:48 + k * 26, w - 40 - random.randint(80, 200):w - 40] = (0.25, 0.6, 0.8, 1)
     elif kind == "code":
         a[:30, :] = (0.05, 0.053, 0.066, 1)
         lines(0, w, 40, h - 30, 22, 8, pal)
@@ -303,7 +322,8 @@ def monitor(name, w, h, center, img, tilt=0.0, strength=1.5, halo=True):
 
 
 # -------------------------------------------------------------- one row of three 21.5" monitors above a low MacBook
-SW, SH = 0.49, 0.29           # 21.5" landscape
+VAR = sys.argv[5] if len(sys.argv) > 5 else "A"
+SW, SH = (0.49, 0.29) if VAR == "A" else (0.54, 0.32)   # A: 3x 21.5" landscape / B: 24" centre + portrait sides
 ROW_B = DZ + 0.27             # bottom edge: clears the MacBook lid
 ROW_Y = 0.47
 OFFX = -0.03                  # nudge left: the door swings near the right end
@@ -319,20 +339,31 @@ lb.data.size, lb.data.size_y = 0.39, 0.03
 lb.data.energy = 6
 lb.data.color = (1.0, 0.8, 0.6)
 lb.rotation_euler = (math.radians(25), 0, 0)
+if VAR == "B":
+    SIDE_W, SIDE_H, SIDE_ANG = 0.335, 0.54, math.radians(28)
+else:
+    SIDE_W, SIDE_H = SW, SH
 for sgn, nm, seed in ((-1, "left", 52), (1, "right", 53)):
     _b = set(bpy.data.objects.keys())
     edge = Vector((OFFX + sgn * (SW / 2 + 0.006), ROW_Y, CC.z))
-    monitor(nm, SW, SH, edge + Vector((sgn * SW / 2, 0, 0)), ui_image(nm + "_img", 1600, 950, seed, "code"))
+    iw, ih = (900, 1440) if VAR == "B" else (1600, 950)
+    monitor(nm, SIDE_W, SIDE_H, edge + Vector((sgn * SIDE_W / 2, 0, 0)), ui_image(nm + "_img", iw, ih, seed, "code"))
     rotate_group(_b, edge, -sgn * SIDE_ANG)
+
+# Jarvis display: landscape monitor above the centre one, tilted down a little
+JW, JH = SW, SH
+JC = Vector((OFFX, ROW_Y + 0.02, CC.z + SH / 2 + 0.06 + JH / 2))
+monitor("jarvis", JW, JH, JC, ui_image("jarvis_img", 1600, 950, 60, "jarvis"), tilt=math.radians(10), strength=2.0)
 
 # one pole behind the centre monitor, three arms
 PX, PY = OFFX, 0.595
 obox("clamp", (0.08, 0.08, 0.05), (PX, PY, DZ + 0.025), M_STEEL, bevel=0.004)
-POLE_TOP = CC.z + 0.12
+POLE_TOP = JC.z + 0.08
 cyl("pole", (PX, PY, (DZ + POLE_TOP) / 2), 0.02, POLE_TOP - DZ, M_STEEL)
 cyl("pole_cap", (PX, PY, POLE_TOP), 0.024, 0.014, M_STEEL)
 bpy.context.view_layer.update()
 rod("arm_c", (PX, PY, CC.z), (CC.x, CC.y + 0.05, CC.z), 0.013, M_STEEL)
+rod("arm_j", (PX, PY, JC.z), (JC.x, JC.y + 0.05, JC.z), 0.013, M_STEEL)
 for n, z in (("left_back", CC.z + 0.03), ("right_back", CC.z - 0.03)):
     t = bpy.data.objects[n].matrix_world.translation
     mid = Vector(((PX + t.x) / 2, 0.6, z))
@@ -463,12 +494,12 @@ def shoot(name, loc, target, lens):
     cam.location = loc
     cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam
-    scene.render.filepath = f"{OUT}/{name}.png"
+    scene.render.filepath = f"{OUT}/{name}_{VAR}.png"
     bpy.ops.render.render(write_still=True)
 
 
 views = sys.argv[4].split(",") if len(sys.argv) > 4 else ["desk1", "desk2"]
 if "desk1" in views:   # three-quarter view from the seat
-    shoot("desk1", (0.7, -1.1, 1.4), (-0.03, 0.35, 0.98), 24)
+    shoot("desk1", (0.75, -1.2, 1.5), (-0.03, 0.35, 1.08), 23)
 if "desk2" in views:   # top-down-ish view of the surface
-    shoot("desk2", (-0.03, -0.85, 1.2), (-0.03, 0.45, 1.0), 20)
+    shoot("desk2", (-0.03, -0.9, 1.22), (-0.03, 0.45, 1.1), 19)
