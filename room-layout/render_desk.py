@@ -195,10 +195,11 @@ obox("wall_led", (1.1, 0.01, 0.012), (0, WALL_Y - 0.01, DZ + 0.01), M_LED, bevel
 # -------------------------------------------------------------- MacBook on a very low riser
 TILT = math.radians(10)
 R = Matrix.Rotation(TILT, 3, "X")
-pc = Vector((0, 0.36, DZ + 0.028))
+MXc = -0.05
+pc = Vector((MXc, 0.425, DZ + 0.028))
 obox("riser_plate", (0.25, 0.23, 0.006), pc, M_ALU_DARK, rot_x=TILT, bevel=0.002)
-obox("riser_back", (0.22, 0.012, 0.05), (0, 0.46, DZ + 0.025), M_ALU_DARK, bevel=0.002)
-obox("riser_front", (0.22, 0.012, 0.012), (0, 0.255, DZ + 0.006), M_ALU_DARK, bevel=0.002)
+obox("riser_back", (0.22, 0.012, 0.05), (MXc, 0.525, DZ + 0.025), M_ALU_DARK, bevel=0.002)
+obox("riser_front", (0.22, 0.012, 0.012), (MXc, 0.32, DZ + 0.006), M_ALU_DARK, bevel=0.002)
 bc = pc + R @ Vector((0, 0, 0.003 + 0.0075))
 obox("mac_base", (0.304, 0.215, 0.015), bc, M_ALU, rot_x=TILT, bevel=0.004)
 obox("mac_keys", (0.27, 0.11, 0.001), bc + R @ Vector((0, 0.035, 0.008)), M_KEY, rot_x=TILT, bevel=0)
@@ -216,7 +217,7 @@ screen_plane("mac_screen", 0.285, 0.185, hinge + RS @ Vector((0, -0.0012, 0.104)
 MB = DZ + 0.30          # bottom edge of the monitor
 MW, MH = 0.54, 0.325
 MT = math.radians(4)    # slight downward tilt toward the eyes
-mc = Vector((0, 0.5, MB + MH / 2))
+mc = Vector((MXc, 0.5, MB + MH / 2))
 obox("monitor", (MW, 0.03, MH), mc, M_BLACK, rot_x=MT, bevel=0.004)
 obox("monitor_back", (0.36, 0.03, 0.22), mc + Vector((0, 0.025, -0.01)), M_BLACK, rot_x=MT, bevel=0.02, segs=4)
 ide = code_image("ide", 1600, 960, (0.07, 0.075, 0.09),
@@ -235,26 +236,38 @@ lb.data.energy = 6
 lb.data.color = (1.0, 0.8, 0.6)
 lb.rotation_euler = (math.radians(25), 0, 0)
 # arm: clamp on the back edge, right of centre
-PX, PY = 0.34, 0.56
+PX, PY = 0.235, 0.585
 obox("clamp", (0.07, 0.08, 0.05), (PX, PY, DZ + 0.025), M_STEEL, bevel=0.004)
 cyl("pole", (PX, PY, DZ + 0.28), 0.016, 0.5, M_STEEL)
-elbow = Vector((0.16, 0.6, MB + 0.17))
+elbow = Vector((0.08, 0.6, MB + 0.17))
 rod("arm1", (PX, PY, MB + 0.17), elbow, 0.014, M_STEEL)
-rod("arm2", elbow, (0.0, 0.54, MB + 0.17), 0.014, M_STEEL)
+rod("arm2", elbow, (MXc, 0.54, MB + 0.17), 0.014, M_STEEL)
+# second monitor: 24" portrait on the right, top aligned with the landscape one
+PW, PH = 0.33, 0.54
+ptop = MB + MH
+pcen = Vector((0.405, 0.495, ptop - PH / 2))
+obox("monitor_p", (PW, 0.03, PH), pcen, M_BLACK, bevel=0.004)
+obox("monitor_p_back", (0.2, 0.03, 0.3), pcen + Vector((0, 0.025, 0)), M_BLACK, bevel=0.02, segs=4)
+code2 = code_image("code2", 800, 1320, (0.07, 0.075, 0.09),
+                   [(0.78, 0.47, 0.86), (0.4, 0.75, 0.95), (0.95, 0.8, 0.45), (0.6, 0.85, 0.5), (0.75, 0.75, 0.78)],
+                   line_h=22, bar_h=8)
+screen_plane("monitor_p_screen", PW - 0.012, PH - 0.014, pcen + Vector((0, -0.0155, 0)), 0.0, code2, 1.5)
+rod("arm3", (PX, PY, MB + 0.12), (0.33, 0.6, MB + 0.12), 0.014, M_STEEL)
+rod("arm4", (0.33, 0.6, MB + 0.12), (0.405, 0.535, MB + 0.12), 0.014, M_STEEL)
 cyl("joint", elbow, 0.02, 0.04, M_STEEL)
 
 # -------------------------------------------------------------- iPad on a stand (left)
-IP = Vector((-0.42, 0.37, DZ + 0.06))
+IP = Vector((-0.46, 0.4, DZ + 0.06))
 ILEAN = math.radians(22)
-obox("ipad_stand_base", (0.12, 0.14, 0.008), (-0.42, 0.37, DZ + 0.004), M_ALU_DARK, bevel=0.003)
-obox("ipad_stand_arm", (0.05, 0.008, 0.09), (-0.42, 0.405, DZ + 0.045), M_ALU_DARK, rot_x=-math.radians(25), bevel=0.002)
+obox("ipad_stand_base", (0.12, 0.14, 0.008), (-0.46, 0.4, DZ + 0.004), M_ALU_DARK, bevel=0.003)
+obox("ipad_stand_arm", (0.05, 0.008, 0.09), (-0.46, 0.435, DZ + 0.045), M_ALU_DARK, rot_x=-math.radians(25), bevel=0.002)
 obox("ipad", (0.25, 0.006, 0.178), IP + Matrix.Rotation(-ILEAN, 3, "X") @ Vector((0, 0, 0.089)), M_ALU_DARK, rot_x=-ILEAN, bevel=0.006)
 docs = code_image("docs", 1000, 700, (0.93, 0.93, 0.92),
                   [(0.25, 0.25, 0.28), (0.45, 0.45, 0.5), (0.2, 0.45, 0.85)], line_h=18, bar_h=6, sidebar=200)
 screen_plane("ipad_screen", 0.235, 0.163, IP + Matrix.Rotation(-ILEAN, 3, "X") @ Vector((0, -0.0035, 0.089)), ILEAN, docs, 1.1)
 
 # -------------------------------------------------------------- keyboard (slim, graphite)
-KC = Vector((-0.06, 0.13, DZ))
+KC = Vector((-0.15, 0.15, DZ + 0.004))
 KT = math.radians(3)
 obox("kb_body", (0.43, 0.132, 0.014), KC + Vector((0, 0, 0.009)), M_GRAPHITE, rot_x=KT, bevel=0.004)
 pitch = 0.0192
@@ -274,9 +287,9 @@ for ri, row in enumerate(rows):
         x += w
 
 # -------------------------------------------------------------- mouse pad + trackball mouse (right)
-obox("pad_edge", (0.362, 0.302, 0.0035), (0.36, 0.16, DZ + 0.00175), M_BLACK, bevel=0.012, segs=4)
-obox("mousepad", (0.356, 0.296, 0.004), (0.36, 0.16, DZ + 0.002), M_PAD, bevel=0.012, segs=4)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0.38, 0.15, DZ + 0.004))
+obox("pad_edge", (0.806, 0.306, 0.0035), (-0.02, 0.157, DZ + 0.00175), M_BLACK, bevel=0.012, segs=4)
+obox("mousepad", (0.8, 0.3, 0.004), (-0.02, 0.157, DZ + 0.002), M_PAD, bevel=0.012, segs=4)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0.25, 0.15, DZ + 0.004))
 mouse = bpy.context.object
 mouse.name = "trackball_body"
 mouse.scale = (0.05, 0.068, 0.034)
@@ -286,22 +299,29 @@ for v in mouse.data.vertices:
         v.co.z *= 0.15
 bpy.ops.object.shade_smooth()
 mouse.data.materials.append(M_GRAPHITE)
-obox("mouse_btn_seam", (0.002, 0.05, 0.002), (0.38, 0.185, DZ + 0.039), M_BLACK, rot_z=math.radians(-6), bevel=0)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0175, segments=48, ring_count=24, location=(0.338, 0.13, DZ + 0.026))
+bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0175, segments=48, ring_count=24, location=(0.208, 0.13, DZ + 0.026))
 bpy.ops.object.shade_smooth()
 bpy.context.object.data.materials.append(M_BALL)
-cyl("ball_ring", (0.341, 0.13, DZ + 0.026), 0.0195, 0.006, M_BLACK, rot=(0, math.radians(80), 0))
+cyl("ball_ring", (0.211, 0.13, DZ + 0.026), 0.0195, 0.006, M_BLACK, rot=(0, math.radians(80), 0))
+
+# -------------------------------------------------------------- long armrest clamped to the front edge
+M_LEATHER = mat("pu_leather", (0.012, 0.012, 0.013), 0.42)
+obox("armrest_board", (0.9, 0.17, 0.016), (-0.02, -0.085, DZ - 0.012), M_STEEL, bevel=0.003)
+obox("armrest_cushion", (0.88, 0.16, 0.014), (-0.02, -0.088, DZ - 0.002), M_LEATHER, bevel=0.007, segs=4)
+for ax in (-0.32, 0.28):
+    obox("armrest_clamp", (0.06, 0.2, 0.012), (ax, 0.04, DZ - 0.032), M_STEEL, bevel=0.002)
+    obox("armrest_clamp_v", (0.06, 0.012, 0.045), (ax, 0.13, DZ - 0.05), M_STEEL, bevel=0.002)
 
 # -------------------------------------------------------------- small props
-cyl("mug", (0.53, 0.43, DZ + 0.05), 0.04, 0.1, M_MUG)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.025, minor_radius=0.006, location=(0.575, 0.43, DZ + 0.055), rotation=(math.pi / 2, 0, 0))
+cyl("mug", (0.5, 0.36, DZ + 0.05), 0.04, 0.1, M_MUG)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.025, minor_radius=0.006, location=(0.545, 0.36, DZ + 0.055), rotation=(math.pi / 2, 0, 0))
 bpy.context.object.data.materials.append(M_MUG)
 cyl("pot", (-0.52, 0.53, DZ + 0.06), 0.055, 0.12, M_POT)
 for k in range(14):
     bpy.ops.mesh.primitive_ico_sphere_add(radius=random.uniform(0.03, 0.05), subdivisions=2,
         location=(-0.52 + random.uniform(-0.05, 0.05), 0.53 + random.uniform(-0.04, 0.04), DZ + 0.16 + random.uniform(0, 0.12)))
     bpy.context.object.data.materials.append(M_LEAF)
-obox("phone", (0.075, 0.155, 0.008), (-0.3, 0.13, DZ + 0.004), M_GLASS_BLACK, rot_z=math.radians(8), bevel=0.006)
+obox("phone", (0.075, 0.155, 0.008), (-0.51, 0.12, DZ + 0.004), M_GLASS_BLACK, rot_z=math.radians(8), bevel=0.006)
 
 # -------------------------------------------------------------- lighting (evening)
 world = bpy.data.worlds.new("World")
@@ -343,6 +363,6 @@ def shoot(name, loc, target, lens):
 
 views = sys.argv[4].split(",") if len(sys.argv) > 4 else ["desk1", "desk2"]
 if "desk1" in views:   # three-quarter view from the seat
-    shoot("desk1", (0.5, -0.78, 1.32), (-0.02, 0.33, 0.93), 28)
+    shoot("desk1", (0.55, -1.0, 1.4), (-0.02, 0.3, 0.95), 26)
 if "desk2" in views:   # top-down-ish view of the surface
-    shoot("desk2", (0.05, -0.32, 1.85), (0.0, 0.3, 0.74), 24)
+    shoot("desk2", (0.0, -0.45, 1.95), (0.0, 0.22, 0.74), 22)
