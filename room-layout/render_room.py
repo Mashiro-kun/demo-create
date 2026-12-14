@@ -170,7 +170,19 @@ for i, (a, b) in enumerate([(WIN_Y0 - 0.25, WIN_Y0 + 0.05), (WIN_Y1 - 0.05, WIN_
 cyl("curtain_rail", 0.08, (WIN_Y0 + WIN_Y1) / 2, 2.27, 2.29, 0.012, M_STEEL).rotation_euler = (math.pi / 2, 0, 0)
 bpy.context.object.scale = (1, 1, (WIN_Y1 - WIN_Y0 + 0.6) / 0.02)
 
+
+
+def mirror_new(before):
+    """Flip objects created since `before` front-to-back (plan y -> 2.9 - y)."""
+    for o in bpy.data.objects:
+        if o.name not in before:
+            o.location.y = D - o.location.y
+            o.scale.y *= -1
+
+
 # -------------------------------------------------------------- bed
+# Head against the bottom wall so the drawers (sleeper's right side) face the room.
+_before = set(bpy.data.objects.keys())
 BX0, BX1, BPY0, BPY1 = 0.03, 1.47, 0.03, 2.02
 pbox("bed_frame", BX0, BX1, BPY0 + 0.18, BPY1, 0.08, 0.3, M_BLACK, bevel=0.01)
 for (lx, lpy) in [(BX0 + 0.06, BPY1 - 0.06), (BX1 - 0.06, BPY1 - 0.06)]:
@@ -191,6 +203,12 @@ for k in range(6):
     bpy.ops.mesh.primitive_ico_sphere_add(radius=0.05, subdivisions=2,
         location=(BX0 + 0.15 + random.uniform(-0.04, 0.04), Y(BPY0 + 0.1) + random.uniform(-0.03, 0.03), 1.0 + random.uniform(0, 0.08)))
     bpy.context.object.data.materials.append(M_LEAF)
+
+# storage drawers on the room-facing side
+for dpy in (BPY0 + 0.45, BPY0 + 1.2):
+    pbox("bed_drawer", BX1 - 0.005, BX1 + 0.005, dpy, dpy + 0.7, 0.1, 0.28, M_BLACK_GLOSS, bevel=0.003)
+    pbox("drawer_handle", BX1 + 0.005, BX1 + 0.015, dpy + 0.25, dpy + 0.45, 0.24, 0.255, M_STEEL, bevel=0)
+mirror_new(_before)
 
 # -------------------------------------------------------------- gaming desk (top wall)
 GX0, GX1 = 1.52, 2.72
@@ -259,6 +277,7 @@ cyl("dl_head", SX1 - 0.15, Y(2.68), SZ + 0.43, SZ + 0.47, 0.06, mat("dl_light", 
 pbox("mug", SX0 + 0.15, SX0 + 0.23, 2.45, 2.53, SZ, SZ + 0.1, M_BLACK_GLOSS, bevel=0.01)
 
 # -------------------------------------------------------------- shelves (bottom-left)
+_before = set(bpy.data.objects.keys())
 BOOK_COLS = [(0.03, 0.03, 0.03), (0.6, 0.55, 0.45), (0.12, 0.15, 0.25), (0.35, 0.12, 0.06),
              (0.8, 0.78, 0.72), (0.2, 0.2, 0.2), (0.45, 0.4, 0.3), (0.08, 0.2, 0.15)]
 BOOK_MATS = [mat(f"book{i}", c, 0.7) for i, c in enumerate(BOOK_COLS)]
@@ -312,6 +331,8 @@ for i in range(len(zs) - 1):
         pbox("stor_box", 0.9, 1.22, 2.62, 2.86, z, z + gap * 0.8, M_BLACK, bevel=0.006)
     else:
         fill_books(0.86, 1.26, z, gap, 2.88)
+
+mirror_new(_before)
 
 # rug
 pbox("rug", 1.5, 2.5, 0.42, 2.42, 0.0, 0.012, M_RUG, bevel=0.004)
