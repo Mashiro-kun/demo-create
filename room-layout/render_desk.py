@@ -192,92 +192,136 @@ obox("controller", (0.12, 0.04, 0.02), (0.38, 0.03, DZ - 0.035), M_BLACK)
 # warm LED washing the wall behind the desk
 obox("wall_led", (1.1, 0.01, 0.012), (0, WALL_Y - 0.01, DZ + 0.01), M_LED, bevel=0)
 
-# -------------------------------------------------------------- MacBook on a very low riser
-TILT = math.radians(10)
-R = Matrix.Rotation(TILT, 3, "X")
-MXc = -0.025
-pc = Vector((MXc, 0.425, DZ + 0.028))
-obox("riser_plate", (0.25, 0.23, 0.006), pc, M_ALU_DARK, rot_x=TILT, bevel=0.002)
-obox("riser_back", (0.22, 0.012, 0.05), (MXc, 0.525, DZ + 0.025), M_ALU_DARK, bevel=0.002)
-obox("riser_front", (0.22, 0.012, 0.012), (MXc, 0.32, DZ + 0.006), M_ALU_DARK, bevel=0.002)
-bc = pc + R @ Vector((0, 0, 0.003 + 0.0075))
-obox("mac_base", (0.304, 0.215, 0.015), bc, M_ALU, rot_x=TILT, bevel=0.004)
-obox("mac_keys", (0.27, 0.11, 0.001), bc + R @ Vector((0, 0.035, 0.008)), M_KEY, rot_x=TILT, bevel=0)
-obox("mac_pad", (0.12, 0.075, 0.001), bc + R @ Vector((0, -0.065, 0.008)), mat("tp", (0.5, 0.5, 0.52), 0.3, metal=1.0), rot_x=TILT, bevel=0)
-hinge = bc + R @ Vector((0, 0.1075, 0.0075))
-LEAN = math.radians(14)
-RS = Matrix.Rotation(-LEAN, 3, "X")
-obox("mac_lid", (0.304, 0.006, 0.205), hinge + RS @ Vector((0, 0.003, 0.1025)), M_ALU, rot_x=-LEAN, bevel=0.003)
-obox("mac_bezel", (0.296, 0.001, 0.197), hinge + RS @ Vector((0, -0.0002, 0.1025)), M_GLASS_BLACK, rot_x=-LEAN, bevel=0)
-term = code_image("term", 900, 580, (0.02, 0.025, 0.03),
-                  [(0.3, 0.85, 0.45), (0.55, 0.6, 0.65), (0.9, 0.75, 0.3), (0.4, 0.7, 0.95)], line_h=16, bar_h=6)
-screen_plane("mac_screen", 0.285, 0.185, hinge + RS @ Vector((0, -0.0012, 0.104)), LEAN, term, 1.4)
+# -------------------------------------------------------------- screens: IDE-like images
+def ui_image(name, w, h, seed, kind="ide"):
+    random.seed(seed)
+    bg = (0.06, 0.065, 0.08)
+    a = np.zeros((h, w, 4), dtype=np.float32)
+    a[:, :] = (*bg, 1)
+    pal = [(0.78, 0.47, 0.86), (0.4, 0.75, 0.95), (0.95, 0.8, 0.45), (0.6, 0.85, 0.5),
+           (0.72, 0.74, 0.8), (0.95, 0.55, 0.45), (0.42, 0.45, 0.52)]
 
-# -------------------------------------------------------------- 24" monitor on an arm, just above the MacBook
-MB = DZ + 0.30          # bottom edge of the monitor
-MW, MH = 0.54, 0.325
-MT = math.radians(4)    # slight downward tilt toward the eyes
-mc = Vector((MXc, 0.5, MB + MH / 2))
-obox("monitor", (MW, 0.03, MH), mc, M_BLACK, rot_x=MT, bevel=0.004)
-obox("monitor_back", (0.36, 0.03, 0.22), mc + Vector((0, 0.025, -0.01)), M_BLACK, rot_x=MT, bevel=0.02, segs=4)
-ide = code_image("ide", 1600, 960, (0.07, 0.075, 0.09),
-                 [(0.78, 0.47, 0.86), (0.4, 0.75, 0.95), (0.95, 0.8, 0.45), (0.6, 0.85, 0.5),
-                  (0.75, 0.75, 0.78), (0.95, 0.55, 0.45), (0.45, 0.47, 0.52)], line_h=22, bar_h=8, sidebar=260)
-screen_plane("monitor_screen", MW - 0.012, MH - 0.014, mc + Matrix.Rotation(MT, 3, "X") @ Vector((0, -0.0155, 0.002)), -MT, ide, 1.5)
-# light bar on top
-top = mc + Matrix.Rotation(MT, 3, "X") @ Vector((0, -0.005, MH / 2))
-obox("lightbar", (0.45, 0.035, 0.022), top + Vector((0, -0.01, 0.016)), M_BLACK, bevel=0.004)
-obox("lightbar_led", (0.42, 0.02, 0.002), top + Vector((0, -0.012, 0.004)), M_LIGHTBAR, bevel=0)
-bpy.ops.object.light_add(type="AREA", location=top + Vector((0, -0.04, 0.0)))
+    def lines(x0, x1, y0, y1, lh, bh, palette, indent=True):
+        y = y0 + 10
+        ind = 0
+        while y < y1 - lh:
+            if random.random() < 0.1:
+                y += lh
+                continue
+            ind = max(0, min(5, ind + random.choice([-1, 0, 0, 1]))) if indent else 0
+            x = x0 + 12 + ind * 14
+            for _ in range(random.randint(1, 4)):
+                L = random.randint(14, 80)
+                if x + L > x1 - 10:
+                    break
+                a[y:y + bh, x:x + L] = (*random.choice(palette), 1)
+                x += L + 6
+            y += lh
+
+    if kind == "ide":
+        side = int(w * 0.16)
+        a[:, :side] = (0.045, 0.048, 0.06, 1)                      # file tree
+        lines(0, side, 50, h - 30, 20, 6, [(0.55, 0.57, 0.63)], indent=True)
+        a[:36, side:] = (0.05, 0.053, 0.066, 1)                     # tabs
+        for i in range(4):
+            a[8:28, side + 10 + i * 150: side + 140 + i * 150] = (0.09, 0.095, 0.115, 1) if i else (0.12, 0.125, 0.15, 1)
+        term_y = int(h * 0.68)
+        a[term_y:, side:] = (0.035, 0.038, 0.048, 1)                # terminal panel
+        a[term_y:term_y + 2, side:] = (0.15, 0.16, 0.2, 1)
+        lines(side + 30, w, 40, term_y, 22, 8, pal)                  # code
+        lines(side, w, term_y + 20, h - 30, 18, 6, [(0.3, 0.85, 0.45), (0.65, 0.68, 0.72)], indent=False)
+        a[h - 22:, :] = (0.15, 0.35, 0.75, 1)                        # status bar
+    elif kind == "logs":
+        a[:30, :] = (0.05, 0.053, 0.066, 1)
+        lines(0, w, 40, h // 2 - 10, 18, 6, [(0.3, 0.85, 0.45), (0.65, 0.68, 0.72), (0.95, 0.8, 0.45)], indent=False)
+        a[h // 2 - 2:h // 2, :] = (0.15, 0.16, 0.2, 1)
+        # simple bar chart (monitoring)
+        for i in range(22):
+            bh = random.randint(30, 200)
+            x = 30 + i * int((w - 60) / 22)
+            a[h - 40 - bh:h - 40, x:x + int((w - 60) / 22) - 6] = (0.25, 0.55, 0.95, 1)
+    else:  # chat / browser, light
+        a[:, :] = (0.93, 0.93, 0.92, 1)
+        a[:, :int(w * 0.22)] = (0.2, 0.12, 0.25, 1)
+        lines(0, int(w * 0.22), 40, h - 20, 22, 7, [(0.75, 0.7, 0.8)], indent=False)
+        lines(int(w * 0.22) + 20, w, 30, h - 60, 26, 7, [(0.25, 0.25, 0.28), (0.45, 0.45, 0.5), (0.2, 0.45, 0.85)], indent=False)
+    img = bpy.data.images.new(name, w, h)
+    img.pixels.foreach_set(a[::-1].ravel())
+    return img
+
+
+def rotate_group(before, pivot, angle):
+    """Rotate objects created since `before` about a vertical axis through `pivot`."""
+    M = (Matrix.Translation(pivot) @ Matrix.Rotation(angle, 4, "Z") @ Matrix.Translation(-Vector(pivot)))
+    bpy.context.view_layer.update()
+    for o in bpy.data.objects:
+        if o.name not in before:
+            o.matrix_world = M @ o.matrix_world
+
+
+def monitor(name, w, h, center, img, strength=1.5):
+    obox(name, (w, 0.025, h), center, M_BLACK, bevel=0.003)
+    obox(name + "_back", (w * 0.55, 0.035, h * 0.55), center + Vector((0, 0.028, 0)), M_BLACK, bevel=0.02, segs=4)
+    screen_plane(name + "_screen", w - 0.01, h - 0.012, center + Vector((0, -0.013, 0.001)), 0.0, img, strength)
+
+
+# -------------------------------------------------------------- main 27" 4K, centred, top at eye level
+EYE_TOP = DZ + 0.49
+MW, MH = 0.615, 0.36
+MC = Vector((-0.03, 0.44, EYE_TOP - MH / 2))
+monitor("main", MW, MH, MC, ui_image("ide", 1920, 1080, 11, "ide"))
+# light bar on top of the main monitor
+obox("lightbar", (0.45, 0.035, 0.022), MC + Vector((0, -0.008, MH / 2 + 0.013)), M_BLACK, bevel=0.004)
+obox("lightbar_led", (0.42, 0.02, 0.002), MC + Vector((0, -0.012, MH / 2 + 0.001)), M_LIGHTBAR, bevel=0)
+bpy.ops.object.light_add(type="AREA", location=MC + Vector((0, -0.05, MH / 2)))
 lb = bpy.context.object
 lb.data.shape = "RECTANGLE"
 lb.data.size, lb.data.size_y = 0.42, 0.03
 lb.data.energy = 6
 lb.data.color = (1.0, 0.8, 0.6)
 lb.rotation_euler = (math.radians(25), 0, 0)
-# arm: clamp on the back edge, right of centre
-PX, PY = 0.235, 0.585
-obox("clamp", (0.07, 0.08, 0.05), (PX, PY, DZ + 0.025), M_STEEL, bevel=0.004)
-cyl("pole", (PX, PY, DZ + 0.28), 0.016, 0.5, M_STEEL)
-elbow = Vector((0.08, 0.6, MB + 0.17))
-rod("arm1", (PX, PY, MB + 0.17), elbow, 0.014, M_STEEL)
-rod("arm2", elbow, (MXc, 0.54, MB + 0.17), 0.014, M_STEEL)
-# second monitor: 24" portrait on the right, top aligned with the landscape one
-PW, PH = 0.33, 0.54
-ptop = MB + MH
-pcen = Vector((0.415, 0.495, ptop - PH / 2))
-obox("monitor_p", (PW, 0.03, PH), pcen, M_BLACK, bevel=0.004)
-obox("monitor_p_back", (0.2, 0.03, 0.3), pcen + Vector((0, 0.025, 0)), M_BLACK, bevel=0.02, segs=4)
-code2 = code_image("code2", 800, 1320, (0.07, 0.075, 0.09),
-                   [(0.78, 0.47, 0.86), (0.4, 0.75, 0.95), (0.95, 0.8, 0.45), (0.6, 0.85, 0.5), (0.75, 0.75, 0.78)],
-                   line_h=22, bar_h=8)
-screen_plane("monitor_p_screen", PW - 0.012, PH - 0.014, pcen + Vector((0, -0.0155, 0)), 0.0, code2, 1.5)
-rod("arm3", (PX, PY, MB + 0.12), (0.33, 0.6, MB + 0.12), 0.014, M_STEEL)
-rod("arm4", (0.33, 0.6, MB + 0.12), (0.415, 0.535, MB + 0.12), 0.014, M_STEEL)
-# third monitor: 24" portrait on the left (arm runs behind the centre monitor)
-lcen = Vector((-0.465, 0.495, ptop - PH / 2))
-obox("monitor_l", (PW, 0.03, PH), lcen, M_BLACK, bevel=0.004)
-obox("monitor_l_back", (0.2, 0.03, 0.3), lcen + Vector((0, 0.025, 0)), M_BLACK, bevel=0.02, segs=4)
-code3 = code_image("code3", 800, 1320, (0.07, 0.075, 0.09),
-                   [(0.55, 0.6, 0.65), (0.3, 0.85, 0.45), (0.9, 0.75, 0.3), (0.95, 0.5, 0.45)], line_h=20, bar_h=7)
-screen_plane("monitor_l_screen", PW - 0.012, PH - 0.014, lcen + Vector((0, -0.0155, 0)), 0.0, code3, 1.5)
-rod("arm5", (PX, PY, MB + 0.09), (-0.36, 0.605, MB + 0.09), 0.014, M_STEEL)
-rod("arm6", (-0.36, 0.605, MB + 0.09), (-0.465, 0.535, MB + 0.09), 0.014, M_STEEL)
-cyl("pole_top", (PX, PY, DZ + 0.53), 0.02, 0.02, M_STEEL)
-cyl("joint", elbow, 0.02, 0.04, M_STEEL)
 
-# -------------------------------------------------------------- iPad on a stand (left)
-IP = Vector((-0.505, 0.2, DZ + 0.03))
-ILEAN = math.radians(58)
-obox("ipad_stand_base", (0.12, 0.16, 0.008), (-0.505, 0.27, DZ + 0.004), M_ALU_DARK, bevel=0.003)
-obox("ipad_stand_arm", (0.05, 0.008, 0.07), (-0.505, 0.33, DZ + 0.035), M_ALU_DARK, rot_x=-math.radians(40), bevel=0.002)
-obox("ipad", (0.178, 0.006, 0.25), IP + Matrix.Rotation(-ILEAN, 3, "X") @ Vector((0, 0, 0.125)), M_ALU_DARK, rot_x=-ILEAN, bevel=0.006)
-docs = code_image("docs", 700, 1000, (0.93, 0.93, 0.92),
-                  [(0.25, 0.25, 0.28), (0.45, 0.45, 0.5), (0.2, 0.45, 0.85)], line_h=18, bar_h=6, sidebar=200)
-screen_plane("ipad_screen", 0.163, 0.235, IP + Matrix.Rotation(-ILEAN, 3, "X") @ Vector((0, -0.0035, 0.125)), ILEAN, docs, 1.1)
+# -------------------------------------------------------------- 24" portrait on the right, angled in, same centre height
+PW, PH = 0.34, 0.545
+_b = set(bpy.data.objects.keys())
+left_edge = Vector((MC.x + MW / 2 + 0.012, MC.y, MC.z))
+monitor("side", PW, PH, left_edge + Vector((PW / 2, 0, 0)), ui_image("logs", 900, 1440, 12, "logs"))
+rotate_group(_b, left_edge, math.radians(-28))
+
+# -------------------------------------------------------------- dual arm on one pole behind the main monitor
+PX, PY = 0.12, 0.585
+obox("clamp", (0.07, 0.08, 0.05), (PX, PY, DZ + 0.025), M_STEEL, bevel=0.004)
+cyl("pole", (PX, PY, DZ + 0.25), 0.017, 0.45, M_STEEL)
+cyl("pole_cap", (PX, PY, DZ + 0.475), 0.02, 0.012, M_STEEL)
+rod("arm_main_a", (PX, PY, MC.z), (0.0, 0.6, MC.z), 0.014, M_STEEL)
+rod("arm_main_b", (0.0, 0.6, MC.z), (MC.x, MC.y + 0.045, MC.z), 0.014, M_STEEL)
+side_back = left_edge + Matrix.Rotation(math.radians(-28), 3, "Z") @ Vector((PW / 2, 0.045, 0))
+rod("arm_side_a", (PX, PY, MC.z - 0.06), (0.36, 0.6, MC.z - 0.06), 0.014, M_STEEL)
+rod("arm_side_b", (0.36, 0.6, MC.z - 0.06), (side_back.x, side_back.y, MC.z - 0.06), 0.014, M_STEEL)
+
+# -------------------------------------------------------------- MacBook on a tall stand, left, angled in
+_b = set(bpy.data.objects.keys())
+SC = Vector((-0.44, 0.38, 0))           # stand centre (before rotation)
+STAND_H = 0.15
+TILT = math.radians(12)
+R = Matrix.Rotation(TILT, 3, "X")
+for sx in (-0.07, 0.07):
+    obox("stand_leg", (0.012, 0.16, STAND_H), (SC.x + sx, SC.y + 0.02, DZ + STAND_H / 2), M_ALU_DARK, bevel=0.003)
+pc = Vector((SC.x, SC.y, DZ + STAND_H + 0.004))
+obox("stand_top", (0.24, 0.22, 0.006), pc, M_ALU_DARK, rot_x=TILT, bevel=0.002)
+bc = pc + R @ Vector((0, 0, 0.0105))
+obox("mac_base", (0.304, 0.215, 0.015), bc, M_ALU_DARK, rot_x=TILT, bevel=0.004)
+obox("mac_keys", (0.27, 0.11, 0.001), bc + R @ Vector((0, 0.035, 0.008)), M_KEY, rot_x=TILT, bevel=0)
+hinge = bc + R @ Vector((0, 0.1075, 0.0075))
+LEAN = math.radians(12)
+RS = Matrix.Rotation(-LEAN, 3, "X")
+obox("mac_lid", (0.304, 0.006, 0.205), hinge + RS @ Vector((0, 0.003, 0.1025)), M_ALU_DARK, rot_x=-LEAN, bevel=0.003)
+obox("mac_bezel", (0.296, 0.001, 0.197), hinge + RS @ Vector((0, -0.0002, 0.1025)), M_GLASS_BLACK, rot_x=-LEAN, bevel=0)
+screen_plane("mac_screen", 0.285, 0.185, hinge + RS @ Vector((0, -0.0012, 0.104)), LEAN, ui_image("chat", 1000, 650, 13, "chat"), 1.2)
+rotate_group(_b, Vector((-0.32, 0.47, 0)), math.radians(24))
 
 # -------------------------------------------------------------- keyboard (slim, graphite)
-KC = Vector((-0.12, 0.15, DZ + 0.004))
+KC = Vector((-0.15, 0.15, DZ + 0.004))
 KT = math.radians(3)
 obox("kb_body", (0.43, 0.132, 0.014), KC + Vector((0, 0, 0.009)), M_GRAPHITE, rot_x=KT, bevel=0.004)
 pitch = 0.0192
@@ -297,9 +341,9 @@ for ri, row in enumerate(rows):
         x += w
 
 # -------------------------------------------------------------- mouse pad + trackball mouse (right)
-obox("pad_edge", (0.806, 0.306, 0.0035), (0.0, 0.157, DZ + 0.00175), M_BLACK, bevel=0.012, segs=4)
-obox("mousepad", (0.8, 0.3, 0.004), (0.0, 0.157, DZ + 0.002), M_PAD, bevel=0.012, segs=4)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0.275, 0.15, DZ + 0.004))
+obox("pad_edge", (0.806, 0.306, 0.0035), (-0.03, 0.157, DZ + 0.00175), M_BLACK, bevel=0.012, segs=4)
+obox("mousepad", (0.8, 0.3, 0.004), (-0.03, 0.157, DZ + 0.002), M_PAD, bevel=0.012, segs=4)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0.245, 0.15, DZ + 0.004))
 mouse = bpy.context.object
 mouse.name = "trackball_body"
 mouse.scale = (0.05, 0.068, 0.034)
@@ -309,10 +353,10 @@ for v in mouse.data.vertices:
         v.co.z *= 0.15
 bpy.ops.object.shade_smooth()
 mouse.data.materials.append(M_GRAPHITE)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0175, segments=48, ring_count=24, location=(0.233, 0.13, DZ + 0.026))
+bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0175, segments=48, ring_count=24, location=(0.203, 0.13, DZ + 0.026))
 bpy.ops.object.shade_smooth()
 bpy.context.object.data.materials.append(M_BALL)
-cyl("ball_ring", (0.236, 0.13, DZ + 0.026), 0.0195, 0.006, M_BLACK, rot=(0, math.radians(80), 0))
+cyl("ball_ring", (0.206, 0.13, DZ + 0.026), 0.0195, 0.006, M_BLACK, rot=(0, math.radians(80), 0))
 
 # -------------------------------------------------------------- long armrest clamped to the front edge
 M_LEATHER = mat("pu_leather", (0.012, 0.012, 0.013), 0.42)
@@ -323,13 +367,13 @@ for ax in (-0.32, 0.28):
     obox("armrest_clamp_v", (0.06, 0.012, 0.045), (ax, 0.13, DZ - 0.05), M_STEEL, bevel=0.002)
 
 # -------------------------------------------------------------- small props
-cyl("mug", (0.5, 0.36, DZ + 0.05), 0.04, 0.1, M_MUG)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.025, minor_radius=0.006, location=(0.545, 0.36, DZ + 0.055), rotation=(math.pi / 2, 0, 0))
+cyl("mug", (0.5, 0.13, DZ + 0.05), 0.04, 0.1, M_MUG)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.025, minor_radius=0.006, location=(0.545, 0.13, DZ + 0.055), rotation=(math.pi / 2, 0, 0))
 bpy.context.object.data.materials.append(M_MUG)
-cyl("pot", (-0.47, 0.42, DZ + 0.03), 0.04, 0.06, M_POT)
+cyl("pot", (-0.53, 0.55, DZ + 0.03), 0.04, 0.06, M_POT)
 for k in range(14):
     bpy.ops.mesh.primitive_ico_sphere_add(radius=random.uniform(0.022, 0.034), subdivisions=2,
-        location=(-0.47 + random.uniform(-0.035, 0.035), 0.42 + random.uniform(-0.03, 0.03), DZ + 0.09 + random.uniform(0, 0.03)))
+        location=(-0.53 + random.uniform(-0.035, 0.035), 0.55 + random.uniform(-0.03, 0.03), DZ + 0.09 + random.uniform(0, 0.03)))
     bpy.context.object.data.materials.append(M_LEAF)
 
 # -------------------------------------------------------------- lighting (evening)
