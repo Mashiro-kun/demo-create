@@ -123,7 +123,7 @@ def code_image(name, w, h, bg, palette, line_h=12, bar_h=5, sidebar=0, light=Fal
 
 # -------------------------------------------------------------- materials
 M_WALL = mat("wall", (0.82, 0.81, 0.78), 0.85)
-M_WALNUT = mat("walnut", (0.07, 0.04, 0.022), 0.38, coat=0.2)
+M_WALNUT = mat("desk_black", (0.012, 0.012, 0.013), 0.42, coat=0.15)
 M_STEEL = mat("black_steel", (0.025, 0.025, 0.027), 0.35, metal=0.85)
 M_BLACK = mat("black", (0.015, 0.015, 0.017), 0.45)
 M_ALU_DARK = mat("space_gray", (0.22, 0.22, 0.23), 0.3, metal=1.0)
@@ -195,7 +195,7 @@ obox("wall_led", (1.1, 0.01, 0.012), (0, WALL_Y - 0.01, DZ + 0.01), M_LED, bevel
 # -------------------------------------------------------------- MacBook on a very low riser
 TILT = math.radians(10)
 R = Matrix.Rotation(TILT, 3, "X")
-MXc = -0.05
+MXc = -0.025
 pc = Vector((MXc, 0.425, DZ + 0.028))
 obox("riser_plate", (0.25, 0.23, 0.006), pc, M_ALU_DARK, rot_x=TILT, bevel=0.002)
 obox("riser_back", (0.22, 0.012, 0.05), (MXc, 0.525, DZ + 0.025), M_ALU_DARK, bevel=0.002)
@@ -245,7 +245,7 @@ rod("arm2", elbow, (MXc, 0.54, MB + 0.17), 0.014, M_STEEL)
 # second monitor: 24" portrait on the right, top aligned with the landscape one
 PW, PH = 0.33, 0.54
 ptop = MB + MH
-pcen = Vector((0.405, 0.495, ptop - PH / 2))
+pcen = Vector((0.415, 0.495, ptop - PH / 2))
 obox("monitor_p", (PW, 0.03, PH), pcen, M_BLACK, bevel=0.004)
 obox("monitor_p_back", (0.2, 0.03, 0.3), pcen + Vector((0, 0.025, 0)), M_BLACK, bevel=0.02, segs=4)
 code2 = code_image("code2", 800, 1320, (0.07, 0.075, 0.09),
@@ -253,21 +253,31 @@ code2 = code_image("code2", 800, 1320, (0.07, 0.075, 0.09),
                    line_h=22, bar_h=8)
 screen_plane("monitor_p_screen", PW - 0.012, PH - 0.014, pcen + Vector((0, -0.0155, 0)), 0.0, code2, 1.5)
 rod("arm3", (PX, PY, MB + 0.12), (0.33, 0.6, MB + 0.12), 0.014, M_STEEL)
-rod("arm4", (0.33, 0.6, MB + 0.12), (0.405, 0.535, MB + 0.12), 0.014, M_STEEL)
+rod("arm4", (0.33, 0.6, MB + 0.12), (0.415, 0.535, MB + 0.12), 0.014, M_STEEL)
+# third monitor: 24" portrait on the left (arm runs behind the centre monitor)
+lcen = Vector((-0.465, 0.495, ptop - PH / 2))
+obox("monitor_l", (PW, 0.03, PH), lcen, M_BLACK, bevel=0.004)
+obox("monitor_l_back", (0.2, 0.03, 0.3), lcen + Vector((0, 0.025, 0)), M_BLACK, bevel=0.02, segs=4)
+code3 = code_image("code3", 800, 1320, (0.07, 0.075, 0.09),
+                   [(0.55, 0.6, 0.65), (0.3, 0.85, 0.45), (0.9, 0.75, 0.3), (0.95, 0.5, 0.45)], line_h=20, bar_h=7)
+screen_plane("monitor_l_screen", PW - 0.012, PH - 0.014, lcen + Vector((0, -0.0155, 0)), 0.0, code3, 1.5)
+rod("arm5", (PX, PY, MB + 0.09), (-0.36, 0.605, MB + 0.09), 0.014, M_STEEL)
+rod("arm6", (-0.36, 0.605, MB + 0.09), (-0.465, 0.535, MB + 0.09), 0.014, M_STEEL)
+cyl("pole_top", (PX, PY, DZ + 0.53), 0.02, 0.02, M_STEEL)
 cyl("joint", elbow, 0.02, 0.04, M_STEEL)
 
 # -------------------------------------------------------------- iPad on a stand (left)
-IP = Vector((-0.46, 0.4, DZ + 0.06))
-ILEAN = math.radians(22)
-obox("ipad_stand_base", (0.12, 0.14, 0.008), (-0.46, 0.4, DZ + 0.004), M_ALU_DARK, bevel=0.003)
-obox("ipad_stand_arm", (0.05, 0.008, 0.09), (-0.46, 0.435, DZ + 0.045), M_ALU_DARK, rot_x=-math.radians(25), bevel=0.002)
-obox("ipad", (0.25, 0.006, 0.178), IP + Matrix.Rotation(-ILEAN, 3, "X") @ Vector((0, 0, 0.089)), M_ALU_DARK, rot_x=-ILEAN, bevel=0.006)
-docs = code_image("docs", 1000, 700, (0.93, 0.93, 0.92),
+IP = Vector((-0.505, 0.2, DZ + 0.03))
+ILEAN = math.radians(58)
+obox("ipad_stand_base", (0.12, 0.16, 0.008), (-0.505, 0.27, DZ + 0.004), M_ALU_DARK, bevel=0.003)
+obox("ipad_stand_arm", (0.05, 0.008, 0.07), (-0.505, 0.33, DZ + 0.035), M_ALU_DARK, rot_x=-math.radians(40), bevel=0.002)
+obox("ipad", (0.178, 0.006, 0.25), IP + Matrix.Rotation(-ILEAN, 3, "X") @ Vector((0, 0, 0.125)), M_ALU_DARK, rot_x=-ILEAN, bevel=0.006)
+docs = code_image("docs", 700, 1000, (0.93, 0.93, 0.92),
                   [(0.25, 0.25, 0.28), (0.45, 0.45, 0.5), (0.2, 0.45, 0.85)], line_h=18, bar_h=6, sidebar=200)
-screen_plane("ipad_screen", 0.235, 0.163, IP + Matrix.Rotation(-ILEAN, 3, "X") @ Vector((0, -0.0035, 0.089)), ILEAN, docs, 1.1)
+screen_plane("ipad_screen", 0.163, 0.235, IP + Matrix.Rotation(-ILEAN, 3, "X") @ Vector((0, -0.0035, 0.125)), ILEAN, docs, 1.1)
 
 # -------------------------------------------------------------- keyboard (slim, graphite)
-KC = Vector((-0.15, 0.15, DZ + 0.004))
+KC = Vector((-0.12, 0.15, DZ + 0.004))
 KT = math.radians(3)
 obox("kb_body", (0.43, 0.132, 0.014), KC + Vector((0, 0, 0.009)), M_GRAPHITE, rot_x=KT, bevel=0.004)
 pitch = 0.0192
@@ -287,9 +297,9 @@ for ri, row in enumerate(rows):
         x += w
 
 # -------------------------------------------------------------- mouse pad + trackball mouse (right)
-obox("pad_edge", (0.806, 0.306, 0.0035), (-0.02, 0.157, DZ + 0.00175), M_BLACK, bevel=0.012, segs=4)
-obox("mousepad", (0.8, 0.3, 0.004), (-0.02, 0.157, DZ + 0.002), M_PAD, bevel=0.012, segs=4)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0.25, 0.15, DZ + 0.004))
+obox("pad_edge", (0.806, 0.306, 0.0035), (0.0, 0.157, DZ + 0.00175), M_BLACK, bevel=0.012, segs=4)
+obox("mousepad", (0.8, 0.3, 0.004), (0.0, 0.157, DZ + 0.002), M_PAD, bevel=0.012, segs=4)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0.275, 0.15, DZ + 0.004))
 mouse = bpy.context.object
 mouse.name = "trackball_body"
 mouse.scale = (0.05, 0.068, 0.034)
@@ -299,10 +309,10 @@ for v in mouse.data.vertices:
         v.co.z *= 0.15
 bpy.ops.object.shade_smooth()
 mouse.data.materials.append(M_GRAPHITE)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0175, segments=48, ring_count=24, location=(0.208, 0.13, DZ + 0.026))
+bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0175, segments=48, ring_count=24, location=(0.233, 0.13, DZ + 0.026))
 bpy.ops.object.shade_smooth()
 bpy.context.object.data.materials.append(M_BALL)
-cyl("ball_ring", (0.211, 0.13, DZ + 0.026), 0.0195, 0.006, M_BLACK, rot=(0, math.radians(80), 0))
+cyl("ball_ring", (0.236, 0.13, DZ + 0.026), 0.0195, 0.006, M_BLACK, rot=(0, math.radians(80), 0))
 
 # -------------------------------------------------------------- long armrest clamped to the front edge
 M_LEATHER = mat("pu_leather", (0.012, 0.012, 0.013), 0.42)
@@ -316,12 +326,11 @@ for ax in (-0.32, 0.28):
 cyl("mug", (0.5, 0.36, DZ + 0.05), 0.04, 0.1, M_MUG)
 bpy.ops.mesh.primitive_torus_add(major_radius=0.025, minor_radius=0.006, location=(0.545, 0.36, DZ + 0.055), rotation=(math.pi / 2, 0, 0))
 bpy.context.object.data.materials.append(M_MUG)
-cyl("pot", (-0.52, 0.53, DZ + 0.06), 0.055, 0.12, M_POT)
+cyl("pot", (-0.47, 0.42, DZ + 0.03), 0.04, 0.06, M_POT)
 for k in range(14):
-    bpy.ops.mesh.primitive_ico_sphere_add(radius=random.uniform(0.03, 0.05), subdivisions=2,
-        location=(-0.52 + random.uniform(-0.05, 0.05), 0.53 + random.uniform(-0.04, 0.04), DZ + 0.16 + random.uniform(0, 0.12)))
+    bpy.ops.mesh.primitive_ico_sphere_add(radius=random.uniform(0.022, 0.034), subdivisions=2,
+        location=(-0.47 + random.uniform(-0.035, 0.035), 0.42 + random.uniform(-0.03, 0.03), DZ + 0.09 + random.uniform(0, 0.03)))
     bpy.context.object.data.materials.append(M_LEAF)
-obox("phone", (0.075, 0.155, 0.008), (-0.51, 0.12, DZ + 0.004), M_GLASS_BLACK, rot_z=math.radians(8), bevel=0.006)
 
 # -------------------------------------------------------------- lighting (evening)
 world = bpy.data.worlds.new("World")
@@ -363,6 +372,6 @@ def shoot(name, loc, target, lens):
 
 views = sys.argv[4].split(",") if len(sys.argv) > 4 else ["desk1", "desk2"]
 if "desk1" in views:   # three-quarter view from the seat
-    shoot("desk1", (0.55, -1.0, 1.4), (-0.02, 0.3, 0.95), 26)
+    shoot("desk1", (0.6, -1.1, 1.45), (-0.03, 0.3, 0.98), 24)
 if "desk2" in views:   # top-down-ish view of the surface
     shoot("desk2", (0.0, -0.45, 1.95), (0.0, 0.22, 0.74), 22)
