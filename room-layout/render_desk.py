@@ -328,9 +328,10 @@ def monitor(name, w, h, center, img, tilt=0.0, strength=1.5, halo=True):
 # -------------------------------------------------------------- 140cm desk: centre 24" low at eye level, 21.5" wings raised,
 # MacBook (open, BoYata stand turned inward) under the left wing, iPad under the right wing, Jarvis display on top.
 CW, CH = 0.54, 0.32           # centre 24"
-SW2, SH2 = 0.49, 0.29         # wings 21.5"
+PORTRAIT = VAR == "E"         # E: 21.5" wings turned portrait
+SW2, SH2 = (0.29, 0.49) if PORTRAIT else (0.49, 0.29)
 CENTER_B = DZ + 0.13
-SIDE_B = DZ + 0.27            # high enough for the MacBook / iPad underneath
+SIDE_B = DZ + (0.24 if PORTRAIT else 0.27)  # high enough for the MacBook / iPad underneath
 ROW_Y = 0.47
 WING = math.radians(40 if COMPACT else 30)
 CC = Vector((0.0, ROW_Y, CENTER_B + CH / 2))
@@ -347,7 +348,7 @@ lb.rotation_euler = (math.radians(25), 0, 0)
 for sgn, nm, seed in ((-1, "left", 52), (1, "right", 53)):
     _b = set(bpy.data.objects.keys())
     edge = Vector((sgn * (CW / 2 + 0.006), ROW_Y, SIDE_B + SH2 / 2))
-    monitor(nm, SW2, SH2, edge + Vector((sgn * SW2 / 2, 0, 0)), ui_image(nm + "_img", 1600, 950, seed, "code"))
+    monitor(nm, SW2, SH2, edge + Vector((sgn * SW2 / 2, 0, 0)), ui_image(nm + "_img", 950 if PORTRAIT else 1600, 1600 if PORTRAIT else 950, seed, "code"))
     rotate_group(_b, edge, -sgn * WING)
 
 JC = Vector((0.0, ROW_Y + 0.02, CC.z + CH / 2 + 0.05 + CH / 2))
