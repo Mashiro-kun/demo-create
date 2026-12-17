@@ -438,13 +438,9 @@ bpy.ops.object.shade_smooth()
 bpy.context.object.data.materials.append(M_BALL)
 cyl("ball_ring", (0.171 if COMPACT else 0.196, 0.13, DZ + 0.026), 0.0195, 0.006, M_BLACK, rot=(0, math.radians(80), 0))
 
-# -------------------------------------------------------------- long armrest clamped to the front edge
+# -------------------------------------------------------------- long wrist rest on the desk, in front of keyboard + mouse
 M_LEATHER = mat("pu_leather", (0.012, 0.012, 0.013), 0.42)
-obox("armrest_board", (1.0, 0.17, 0.016), (0.0, -0.085, DZ - 0.012), M_STEEL, bevel=0.003)
-obox("armrest_cushion", (0.98, 0.16, 0.014), (0.0, -0.088, DZ - 0.002), M_LEATHER, bevel=0.007, segs=4)
-for ax in (-0.32, 0.28):
-    obox("armrest_clamp", (0.06, 0.2, 0.012), (ax, 0.04, DZ - 0.032), M_STEEL, bevel=0.002)
-    obox("armrest_clamp_v", (0.06, 0.012, 0.045), (ax, 0.13, DZ - 0.05), M_STEEL, bevel=0.002)
+obox("wristrest", (0.70, 0.075, 0.018), (-0.02, 0.044, DZ + 0.004 + 0.009), M_LEATHER, bevel=0.008, segs=4)
 
 # -------------------------------------------------------------- small props
 cyl("mug", (0.55 if COMPACT else 0.62, 0.08, DZ + 0.05), 0.04, 0.1, M_MUG)
