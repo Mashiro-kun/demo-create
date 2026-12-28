@@ -15,6 +15,8 @@ from mathutils import Matrix, Vector
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 64
 VARIANTS = sys.argv[3:] or ["bed", "door"]
+SUFFIX = "_jarvis"
+STEP_IN = True
 W, D, H = 3.6, 2.9, 2.4
 
 
@@ -89,6 +91,7 @@ def build(variant):
     M_GLASS = mat("window", (0.6, 0.7, 0.85), 0.1, emit=(0.6, 0.7, 0.9), strength=1.5)
     M_LED = mat("led", (0, 0, 0), 0.5, emit=(1.0, 0.6, 0.3), strength=20)
     M_SCREEN = mat("screen", (0, 0, 0), 0.2, emit=(0.2, 0.35, 0.7), strength=2.5)
+    M_JARVIS = mat("jarvis", (0, 0, 0), 0.2, emit=(0.1, 0.75, 1.0), strength=4)
     M_POT = mat("pot", (0.85, 0.85, 0.83), 0.5)
     M_LEAF = mat("leaf", (0.08, 0.3, 0.06), 0.6)
     BOOKS = [mat(f"b{i}", c, 0.7) for i, c in enumerate(
@@ -143,16 +146,23 @@ def build(variant):
         pbox("d_col", dx, dx + 0.07, 2.6, 2.66, 0, DZ - 0.025, M_STEEL)
     cxd = 1.98
 
-    def screen(w, h, c, rz=0.0):
+    def screen(w, h, c, rz=0.0, m_scr=None, tilt=0.0):
         b = set(bpy.data.objects.keys())
         box("mon", c[0] - w / 2, c[0] + w / 2, c[1] - 0.012, c[1] + 0.012, c[2] - h / 2, c[2] + h / 2, M_BLACK)
         box("scr", c[0] - w / 2 + 0.006, c[0] + w / 2 - 0.006, c[1] + 0.012, c[1] + 0.014,
-            c[2] - h / 2 + 0.007, c[2] + h / 2 - 0.007, M_SCREEN, bevel=0)
+            c[2] - h / 2 + 0.007, c[2] + h / 2 - 0.007, m_scr or M_SCREEN, bevel=0)
+        if tilt:  # tip the top toward the room (screen faces +Y)
+            T = Matrix.Translation(Vector(c)) @ Matrix.Rotation(tilt, 4, "X") @ Matrix.Translation(-Vector(c))
+            bpy.context.view_layer.update()
+            for o in bpy.data.objects:
+                if o.name not in b:
+                    o.matrix_world = T @ o.matrix_world
         turn(b, Vector(c), rz)
 
     yb = Y(2.78)
     screen(0.54, 0.32, (cxd, yb, DZ + 0.29))
-    screen(0.54, 0.32, (cxd, yb, DZ + 0.66))
+    # 4th monitor (Jarvis): 24" landscape above the centre one, tilted slightly down
+    screen(0.54, 0.32, (cxd, yb, DZ + 0.66), m_scr=M_JARVIS, tilt=math.radians(-10))
     for s in (-1, 1):
         screen(0.29, 0.49, (cxd + s * 0.43, yb + 0.07, DZ + 0.48), rz=s * math.radians(30))
     cyl("pole", cxd, Y(2.86), DZ, DZ + 0.95, 0.02, M_STEEL)
@@ -228,11 +238,15 @@ def build(variant):
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     cam.data.lens = 16
     scene.collection.objects.link(cam)
-    cam.location = (3.75, Y(2.3), 1.6)
-    cam.rotation_euler = (Vector((0.6, Y(2.2), 0.9)) - cam.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam
-    scene.render.filepath = f"{OUT}/door_view_{variant}.png"
-    bpy.ops.render.render(write_still=True)
+    shots = [("", (3.75, Y(2.3), 1.6), (0.6, Y(2.2), 0.9))]
+    if STEP_IN:  # two steps in from the door, turned toward the dev desk and shelf
+        shots.append(("_stepin", (3.0, Y(1.35), 1.6), (1.2, Y(2.6), 1.0)))
+    for tag, loc, target in shots:
+        cam.location = loc
+        cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = f"{OUT}/door_view_{variant}{SUFFIX}{tag}.png"
+        bpy.ops.render.render(write_still=True)
 
 
 for v in VARIANTS:

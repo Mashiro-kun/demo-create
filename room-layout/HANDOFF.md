@@ -36,6 +36,7 @@
 - `renders/plan_niche.png`, `renders/plan_niche_desk.png`：くぼみの使い方の初期案
 - `renders/shelf_H.png`, `renders/shelf_M.png`：本棚のイメージ（180cm / 120cm）
 - `renders/door_view_bed.png`, `renders/door_view_door.png`：ドアから見た3D（足元の本棚がベッド向き / ドア向き）。スクリプトは `render_door.py`
+- `renders/door_view_door_jarvis.png`, `renders/door_view_door_jarvis_stepin.png`：4台目（ジャービス用）まで付けた状態。ドアから / 2歩入ったところから
 - `renders/desk1_E.png`, `renders/desk2_E.png`：開発デスクE案
 - Blenderのスクリプト：`render_desk.py`, `render_gaming.py`, `render_room.py`, `render_shelf.py`（bpy 5.x。venvは作り直しが必要）
 
