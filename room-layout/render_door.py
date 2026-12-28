@@ -6,6 +6,7 @@ Plan coords (cm, estimated): x = 0..360 (window wall -> door wall), py = 0..290 
 Blender: metres, X = x, Y = 2.9 - py, Z up.
 """
 import math
+import os
 import random
 import sys
 
@@ -17,6 +18,7 @@ SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 64
 VARIANTS = sys.argv[3:] or ["bed", "door"]
 SUFFIX = "_jarvis"
 STEP_IN = True
+GAME_VIEW = True
 W, D, H = 3.6, 2.9, 2.4
 
 
@@ -129,8 +131,21 @@ def build(variant):
     pbox("g_top", 1.53, 2.53, 0.0, 0.56, 0.7, 0.72, M_BLACK, bevel=0.003)
     for gx in (1.56, 2.48):
         pbox("g_leg", gx, gx + 0.03, 0.05, 0.5, 0, 0.7, M_STEEL)
-    pbox("g_mon", 1.75, 2.35, 0.08, 0.11, 0.95, 1.3, M_BLACK)
-    pbox("g_scr", 1.76, 2.34, 0.11, 0.112, 0.96, 1.29, M_SCREEN, bevel=0)
+    # G1: owned 27" landscape in front of the chair + 24" portrait on the right turned in 25 deg,
+    # bottom edges aligned, LED wash on the wall behind
+    M_GAME = mat("game_scr", (0, 0, 0), 0.2, emit=(0.9, 0.45, 0.2), strength=2.5)
+    GB = 0.86                                      # bottom edge of both screens
+    pbox("g27", 1.62, 2.235, 0.08, 0.105, GB, GB + 0.36, M_BLACK)
+    pbox("g27_scr", 1.628, 2.227, 0.105, 0.107, GB + 0.008, GB + 0.352, M_GAME, bevel=0)
+    cyl("g27_stand", 1.93, Y(0.06), 0.72, GB + 0.1, 0.015, M_STEEL)
+    b0 = set(bpy.data.objects.keys())
+    pbox("g24", 2.245, 2.58, 0.08, 0.105, GB, GB + 0.6, M_BLACK)
+    pbox("g24_scr", 2.253, 2.572, 0.105, 0.107, GB + 0.008, GB + 0.592, M_GAME, bevel=0)
+    turn(b0, Vector((2.245, Y(0.105), 0)), math.radians(-25))
+    M_RGB = mat("rgb", (0, 0, 0), 0.5, emit=(0.5, 0.3, 1.0), strength=20)
+    pbox("g_led", 1.65, 2.45, 0.0, 0.01, GB + 0.05, GB + 0.06, M_RGB, bevel=0)
+    pbox("g_kb", 1.78, 2.1, 0.3, 0.43, 0.72, 0.74, M_BLACK)
+    pbox("g_mouse", 2.2, 2.26, 0.32, 0.43, 0.72, 0.755, M_BLACK, bevel=0.015)
     # niche shelf 78x20
     pbox("niche_shelf", 2.56, 2.76, 0.0, 0.78, 0, 1.8, M_STEEL, bevel=0.002)
     # chair
@@ -242,7 +257,15 @@ def build(variant):
     shots = [("", (3.75, Y(2.3), 1.6), (0.6, Y(2.2), 0.9))]
     if STEP_IN:  # two steps in from the door, turned toward the dev desk and shelf
         shots.append(("_stepin", (3.0, Y(1.35), 1.6), (1.2, Y(2.6), 1.0)))
+    if GAME_VIEW:  # from in front of the dev desk, turned toward the gaming desk on the far wall
+        shots.append(("_game", (1.75, Y(2.1), 1.7), (2.1, Y(0.1), 0.9)))
+    only = os.environ.get("SHOTS")  # e.g. SHOTS=_game renders just that shot ("main" = the door shot)
+    if only:
+        shots = [sh for sh in shots if (sh[0] or "main") in only.split(",")]
     for tag, loc, target in shots:
+        if tag == "_game":  # turn the shared chair around to face the gaming desk
+            chair = {n for n in bpy.data.objects.keys() if not n.startswith("chair")}
+            turn(chair, Vector((cx, cy, 0)), math.pi)
         cam.location = loc
         cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = f"{OUT}/door_view_{variant}{SUFFIX}{tag}.png"
