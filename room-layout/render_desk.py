@@ -198,6 +198,10 @@ obox("wall_led", (DESK_W - 0.1, 0.01, 0.012), (0, WALL_Y - 0.01, DZ + 0.01), M_L
 
 # -------------------------------------------------------------- screens: IDE-like images
 def ui_image(name, w, h, seed, kind="ide"):
+    import os
+    sd = os.environ.get("SCREENS")
+    if sd and os.path.exists(os.path.join(sd, name + ".png")):
+        return bpy.data.images.load(os.path.join(sd, name + ".png"))
     random.seed(seed)
     bg = (0.06, 0.065, 0.08)
     a = np.zeros((h, w, 4), dtype=np.float32)

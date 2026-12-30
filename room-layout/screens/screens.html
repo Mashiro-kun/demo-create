@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#222;font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
+.s{position:relative;overflow:hidden;margin:20px;color:#d7dae0}
+.mono{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace}
+/* ---------- center: editor ---------- */
+#center_img{width:1600px;height:950px;background:#1b1d23;display:flex}
+#center_img .tree{width:250px;background:#16181d;padding:18px 14px;font-size:17px;line-height:30px;color:#9aa0ab}
+#center_img .tree b{color:#d7dae0;font-weight:600}
+#center_img .tree .on{background:#2a2e37;color:#fff;border-radius:4px;margin:0 -6px;padding:0 6px}
+#center_img .main{flex:1;display:flex;flex-direction:column}
+.tabs{height:46px;background:#16181d;display:flex;gap:2px;padding-left:4px}
+.tabs div{padding:12px 22px;font-size:16px;color:#8a909b;background:#1f2229}
+.tabs div.on{background:#1b1d23;color:#fff;border-top:2px solid #4fa3ff}
+.code{flex:1;padding:16px 0;font-size:20px;line-height:33px;white-space:pre}
+.code .ln{display:inline-block;width:60px;text-align:right;color:#4b5160;margin-right:22px}
+.k{color:#c678dd}.f{color:#61afef}.t{color:#e5c07b}.st{color:#98c379}.n{color:#d19a66}.c{color:#5c6370;font-style:italic}
+.status{height:30px;background:#2f6fd6;color:#fff;font-size:15px;display:flex;gap:28px;align-items:center;padding:0 16px}
+/* ---------- left: docs + AI ---------- */
+#left_img{width:950px;height:1600px;background:#fafafa;color:#222;display:flex;flex-direction:column}
+.bar{height:64px;background:#eceef1;display:flex;align-items:center;gap:12px;padding:0 18px}
+.url{flex:1;height:38px;background:#fff;border-radius:19px;font-size:17px;color:#555;display:flex;align-items:center;padding:0 18px}
+.doc{padding:34px 44px;font-size:22px;line-height:38px;height:860px;overflow:hidden}
+.doc h1{font-size:38px;margin-bottom:10px}.doc h2{font-size:27px;margin:22px 0 8px}
+.doc .pre{background:#1f2229;color:#d7dae0;border-radius:10px;padding:16px 20px;font-size:19px;line-height:30px;margin:12px 0;white-space:pre}
+.ai{flex:1;background:#f1f4f8;border-top:3px solid #dfe3ea;padding:24px 30px;display:flex;flex-direction:column;gap:16px}
+.ai .h{font-size:20px;font-weight:700;color:#00a86b}
+.msg{border-radius:16px;padding:16px 20px;font-size:21px;line-height:34px;max-width:88%}
+.me{background:#00a86b;color:#fff;align-self:flex-end}
+.bot{background:#fff;color:#222;box-shadow:0 1px 3px #0001}
+/* ---------- right: terminal ---------- */
+#right_img{width:950px;height:1600px;background:#0f1115;font-size:20px;line-height:32px;display:flex;flex-direction:column}
+.pane{padding:20px 22px;white-space:pre;overflow:hidden}
+.ph{font-size:16px;color:#7d8590;background:#171a21;padding:8px 18px}
+.g{color:#3fb950}.y{color:#e3b341}.r{color:#f85149}.b{color:#58a6ff}.m{color:#bc8cff}.d{color:#6e7681}
+/* ---------- jarvis ---------- */
+#jarvis_img{width:1600px;height:950px;background:radial-gradient(circle at 50% 46%,#0d2a44 0,#050b14 60%);color:#bfe9ff;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:26px;padding:34px}
+.card{background:#0b1a2a99;border:1px solid #1f4d6e;border-radius:18px;padding:20px 24px}
+.card h3{font-size:19px;color:#5fd0ff;letter-spacing:.1em;margin-bottom:12px}
+.time{font-size:110px;font-weight:300;color:#e8f8ff;line-height:1}
+.date{font-size:26px;color:#8fd3f0;margin-top:6px}
+.row{display:flex;justify-content:space-between;font-size:22px;line-height:44px}
+.orb{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring{width:360px;height:360px;border-radius:50%;border:3px solid #3bc6ff;box-shadow:0 0 60px #1aa0ff88,inset 0 0 60px #1aa0ff55;display:flex;align-items:center;justify-content:center}
+.ring2{width:250px;height:250px;border-radius:50%;border:10px dashed #2fb4f0aa;display:flex;align-items:center;justify-content:center}
+.core{width:110px;height:110px;border-radius:50%;background:radial-gradient(#d8f6ff,#29b6ff 60%,#0b4f80);box-shadow:0 0 50px #4fd0ff}
+.say{margin-top:26px;font-size:28px;text-align:center;color:#e8f8ff;line-height:42px}
+.meter{height:14px;background:#123049;border-radius:7px;margin:6px 0 14px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#29b6ff,#7ef0ff)}
+/* ---------- mac: team chat ---------- */
+#mac_img{width:1000px;height:650px;background:#fff;color:#222;display:flex;font-size:19px}
+.side{width:220px;background:#2b1f3a;color:#d8cfe6;padding:18px 16px;line-height:38px}
+.side .on{background:#5a3f80;color:#fff;border-radius:6px;padding:0 8px;margin:0 -8px}
+.chat{flex:1;padding:18px 24px;display:flex;flex-direction:column;gap:16px}
+.chat .who{font-weight:700;font-size:18px}.chat .who span{color:#999;font-weight:400;font-size:15px;margin-left:8px}
+/* ---------- ipad: task board ---------- */
+#ipad_img{width:1000px;height:700px;background:#f6f5f2;color:#222;padding:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.col h4{font-size:20px;margin-bottom:12px;color:#555}
+.task{background:#fff;border-radius:12px;padding:14px 16px;font-size:19px;line-height:28px;margin-bottom:12px;box-shadow:0 1px 3px #0001;border-left:6px solid #00a86b}
+.task.w{border-left-color:#e3a008}.task.p{border-left-color:#8b5cf6}
+</style></head><body>
+
+<!-- CENTER: editor -->
+<div class="s" id="center_img">
+ <div class="tree"><b>▾ my-dungeon</b><br>&nbsp;▾ src<br>&nbsp;&nbsp;&nbsp;▸ assets<br>&nbsp;&nbsp;&nbsp;▾ game<br><div class="on">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;player.ts</div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enemy.ts<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;map.ts<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.ts<br>&nbsp;&nbsp;&nbsp;main.ts<br>&nbsp;▸ tests<br>&nbsp;&nbsp;package.json<br>&nbsp;&nbsp;README.md</div>
+ <div class="main">
+  <div class="tabs"><div class="on">player.ts</div><div>enemy.ts</div><div>map.ts</div></div>
+  <div class="code mono"><span class="ln">12</span><span class="k">export class</span> <span class="t">Player</span> {
+<span class="ln">13</span>  <span class="k">private</span> speed = <span class="n">180</span>;   <span class="c">// px / 秒</span>
+<span class="ln">14</span>  <span class="k">private</span> hp = <span class="n">100</span>;
+<span class="ln">15</span>
+<span class="ln">16</span>  <span class="f">update</span>(dt: <span class="t">number</span>, input: <span class="t">Input</span>) {
+<span class="ln">17</span>    <span class="k">const</span> dir = input.<span class="f">axis</span>();
+<span class="ln">18</span>    <span class="k">this</span>.x += dir.x * <span class="k">this</span>.speed * dt;
+<span class="ln">19</span>    <span class="k">this</span>.y += dir.y * <span class="k">this</span>.speed * dt;
+<span class="ln">20</span>
+<span class="ln">21</span>    <span class="k">if</span> (input.<span class="f">pressed</span>(<span class="st">"attack"</span>)) {
+<span class="ln">22</span>      <span class="k">this</span>.<span class="f">attack</span>();
+<span class="ln">23</span>    }
+<span class="ln">24</span>  }
+<span class="ln">25</span>
+<span class="ln">26</span>  <span class="f">damage</span>(amount: <span class="t">number</span>) {
+<span class="ln">27</span>    <span class="k">this</span>.hp = Math.<span class="f">max</span>(<span class="n">0</span>, <span class="k">this</span>.hp - amount);
+<span class="ln">28</span>    <span class="k">if</span> (<span class="k">this</span>.hp === <span class="n">0</span>) <span class="k">this</span>.<span class="f">die</span>();
+<span class="ln">29</span>  }
+<span class="ln">30</span>}</div>
+  <div class="status"><span>⎇ feature/player-move</span><span>✓ 0 エラー</span><span style="margin-left:auto">TypeScript</span></div>
+ </div>
+</div>
+
+<!-- LEFT: docs + AI chat -->
+<div class="s" id="left_img">
+ <div class="bar"><span style="font-size:22px">←  →</span><div class="url">docs.example.dev/physics/collision</div></div>
+ <div class="doc">
+  <h1>当たり判定（Collision）</h1>
+  <p style="color:#666">2Dゲームの当たり判定の基本と、矩形同士の判定方法。</p>
+  <h2>矩形どうしの判定（AABB）</h2>
+  <p>2つの矩形が重なっているかは、x方向とy方向の両方で重なっているかで判断できます。</p>
+  <div class="pre mono">function hit(a, b) {
+  return a.x &lt; b.x + b.w &amp;&amp;
+         a.x + a.w &gt; b.x &amp;&amp;
+         a.y &lt; b.y + b.h &amp;&amp;
+         a.y + a.h &gt; b.y;
+}</div>
+  <h2>注意点</h2>
+  <p>速いオブジェクトは1フレームで壁を通り抜けることがあります。</p>
+ </div>
+ <div class="ai">
+  <div class="h">● AIアシスタント</div>
+  <div class="msg me">敵とプレイヤーがぶつかったら、ダメージを入れたい</div>
+  <div class="msg bot">update() の最後で hit(player, enemy) を呼んで、true なら player.damage(10) を呼べばOKです。無敵時間も入れると連続ヒットを防げます。</div>
+ </div>
+</div>
+
+<!-- RIGHT: terminal -->
+<div class="s mono" id="right_img">
+ <div class="ph">● dev server</div>
+ <div class="pane"><span class="d">$</span> npm run dev
+<span class="g">  ➜ ready in 312 ms</span>
+<span class="d">  ➜ Local:  </span><span class="b">http://localhost:5173/</span>
+<span class="d">[hmr]</span> player.ts updated
+<span class="d">[hmr]</span> enemy.ts updated
+<span class="y">[warn]</span> sprite "enemy_02" not used
+</div>
+ <div class="ph">● tests</div>
+ <div class="pane"><span class="d">$</span> npm test
+ <span class="g">✓</span> player moves with input
+ <span class="g">✓</span> damage never goes below 0
+ <span class="g">✓</span> enemy follows player
+ <span class="r">✗</span> map loads level 2
+   <span class="r">expected 40 tiles, got 39</span>
+
+ <span class="g">Tests: 3 passed</span>, <span class="r">1 failed</span>
+</div>
+ <div class="ph">● git</div>
+ <div class="pane"><span class="d">$</span> git log --oneline --graph
+<span class="y">*</span> <span class="y">a1f3c2e</span> プレイヤーの移動を追加
+<span class="y">*</span> <span class="y">9b02d41</span> 敵の追跡AI
+<span class="y">*</span> <span class="y">5e7a118</span> マップ読み込み
+<span class="m">|\</span>
+<span class="m">| *</span> <span class="y">c33d9f0</span> タイルセット差し替え
+<span class="m">|/</span>
+<span class="y">*</span> <span class="y">1d4be27</span> 初期コミット
+
+<span class="d">$</span> git status
+On branch <span class="g">feature/player-move</span>
+  modified:   <span class="r">src/game/player.ts</span>
+</div>
+</div>
+
+<!-- JARVIS dashboard -->
+<div class="s" id="jarvis_img">
+ <div style="display:flex;flex-direction:column;gap:22px">
+  <div class="card"><div class="time">21:34</div><div class="date">12月30日（水）</div></div>
+  <div class="card"><h3>今日の予定</h3>
+   <div class="row"><span>22:00</span><span>妻とゲーム</span></div>
+   <div class="row"><span>23:30</span><span>寝る</span></div>
+   <div class="row"><span>明日 10:00</span><span>買い物</span></div></div>
+ </div>
+ <div class="orb"><div class="ring"><div class="ring2"><div class="core"></div></div></div>
+  <div class="say">おかえり。<br>テストが1件落ちてるで。</div></div>
+ <div style="display:flex;flex-direction:column;gap:22px">
+  <div class="card"><h3>ビルド</h3>
+   <div class="row"><span>main</span><span style="color:#5be38a">● 成功</span></div>
+   <div class="row"><span>feature/player</span><span style="color:#ff7b72">● 失敗</span></div></div>
+  <div class="card"><h3>PCの状態</h3>
+   <div class="row" style="line-height:30px"><span>CPU</span><span>32%</span></div><div class="meter"><i style="width:32%"></i></div>
+   <div class="row" style="line-height:30px"><span>メモリ</span><span>18 / 32GB</span></div><div class="meter"><i style="width:56%"></i></div></div>
+  <div class="card"><h3>再生中</h3><div style="font-size:22px">Lo-fi 作業用BGM</div><div class="meter"><i style="width:40%"></i></div></div>
+ </div>
+</div>
+
+<!-- MAC: team chat -->
+<div class="s" id="mac_img">
+ <div class="side"><b style="color:#fff">チーム</b><br># general<br><div class="on"># dev</div># random<br># レビュー<br><br><b style="color:#fff">DM</b><br>● 先輩<br>● 後輩</div>
+ <div class="chat">
+  <div><div class="who">先輩 <span>21:10</span></div>明日のリリース、PR見といてもらえる？</div>
+  <div><div class="who">自分 <span>21:12</span></div>了解です、今夜見ときます！</div>
+  <div><div class="who">後輩 <span>21:20</span></div>テスト環境のURL変わりました🙏</div>
+ </div>
+</div>
+
+<!-- IPAD: task board -->
+<div class="s" id="ipad_img">
+ <div class="col"><h4>やること</h4><div class="task">敵の種類を増やす</div><div class="task">効果音を入れる</div><div class="task p">ジャービスの設計</div></div>
+ <div class="col"><h4>作業中</h4><div class="task w">プレイヤーの移動</div><div class="task w">レベル2のマップ</div></div>
+ <div class="col"><h4>完了</h4><div class="task">当たり判定</div><div class="task">タイトル画面</div></div>
+</div>
+</body></html>
