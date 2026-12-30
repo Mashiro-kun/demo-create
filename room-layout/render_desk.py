@@ -332,7 +332,7 @@ def monitor(name, w, h, center, img, tilt=0.0, strength=1.5, halo=True):
 # -------------------------------------------------------------- 140cm desk: centre 24" low at eye level, 21.5" wings raised,
 # MacBook (open, BoYata stand turned inward) under the left wing, iPad under the right wing, Jarvis display on top.
 CW, CH = 0.54, 0.32           # centre 24"
-PORTRAIT = VAR == "E"         # E: 21.5" wings turned portrait
+PORTRAIT = VAR in ("E", "F")  # E: 21.5" wings turned portrait, F: right wing only
 SW2, SH2 = (0.29, 0.49) if PORTRAIT else (0.49, 0.29)
 CENTER_B = DZ + 0.13
 SIDE_B = DZ + (0.24 if PORTRAIT else 0.27)  # high enough for the MacBook / iPad underneath
@@ -350,9 +350,11 @@ lb.data.energy = 6
 lb.data.color = (1.0, 0.8, 0.6)
 lb.rotation_euler = (math.radians(25), 0, 0)
 for sgn, nm, seed in ((-1, "left", 52), (1, "right", 53)):
+    if VAR == "F" and sgn < 0:
+        continue
     _b = set(bpy.data.objects.keys())
     edge = Vector((sgn * (CW / 2 + 0.006), ROW_Y, SIDE_B + SH2 / 2))
-    monitor(nm, SW2, SH2, edge + Vector((sgn * SW2 / 2, 0, 0)), ui_image(nm + "_img", 950 if PORTRAIT else 1600, 1600 if PORTRAIT else 950, seed, "code"))
+    monitor(nm, SW2, SH2, edge + Vector((sgn * SW2 / 2, 0, 0)), ui_image(nm + ("1" if VAR == "F" else "") + "_img", 950 if PORTRAIT else 1600, 1600 if PORTRAIT else 950, seed, "code"))
     rotate_group(_b, edge, -sgn * WING)
 
 JC = Vector((0.0, ROW_Y + 0.02, CC.z + CH / 2 + 0.05 + CH / 2))
@@ -368,6 +370,8 @@ bpy.context.view_layer.update()
 rod("arm_c", (PX, PY, CC.z), (CC.x, CC.y + 0.05, CC.z), 0.013, M_STEEL)
 rod("arm_j", (PX, PY, JC.z), (JC.x, JC.y + 0.05, JC.z), 0.013, M_STEEL)
 for n, z in (("left_back", SIDE_B + SH2 / 2 + 0.02), ("right_back", SIDE_B + SH2 / 2 - 0.02)):
+    if n not in bpy.data.objects:
+        continue
     t = bpy.data.objects[n].matrix_world.translation
     mid = Vector(((PX + t.x) / 2, 0.6, z))
     rod("arm", (PX, PY, z), mid, 0.013, M_STEEL)

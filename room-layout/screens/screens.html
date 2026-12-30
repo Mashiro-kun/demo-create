@@ -188,4 +188,36 @@ On branch <span class="g">feature/player-move</span>
  <div class="col"><h4>作業中</h4><div class="task w">プレイヤーの移動</div><div class="task w">レベル2のマップ</div></div>
  <div class="col"><h4>完了</h4><div class="task">当たり判定</div><div class="task">タイトル画面</div></div>
 </div>
+
+<!-- RIGHT (single portrait): docs on top, terminal below -->
+<div class="s" id="right1_img" style="width:950px;height:1600px;display:flex;flex-direction:column;background:#0f1115">
+ <div style="height:880px;background:#fafafa;color:#222;overflow:hidden">
+  <div class="bar"><span style="font-size:22px">←  →</span><div class="url">docs.example.dev/physics/collision</div></div>
+  <div class="doc" style="height:auto">
+   <h1>当たり判定（Collision）</h1>
+   <p>2つの矩形が重なっているかは、x方向とy方向の両方で重なっているかで判断できます。</p>
+   <div class="pre mono">function hit(a, b) {
+  return a.x &lt; b.x + b.w &amp;&amp;
+         a.x + a.w &gt; b.x &amp;&amp;
+         a.y &lt; b.y + b.h &amp;&amp;
+         a.y + a.h &gt; b.y;
+}</div>
+   <p>速いオブジェクトは1フレームで壁を通り抜けることがあります。</p>
+  </div>
+ </div>
+ <div style="height:4px;background:#2a2e37"></div>
+ <div class="mono" style="flex:1;font-size:20px;line-height:32px">
+  <div class="ph">● terminal</div>
+  <div class="pane"><span class="d">$</span> npm run dev
+<span class="g">  ➜ ready in 312 ms</span>
+<span class="d">[hmr]</span> player.ts updated
+<span class="d">$</span> npm test
+ <span class="g">✓</span> player moves with input
+ <span class="g">✓</span> damage never goes below 0
+ <span class="r">✗</span> map loads level 2
+<span class="d">$</span> git status
+On branch <span class="g">feature/player-move</span>
+  modified:   <span class="r">src/game/player.ts</span></div>
+ </div>
+</div>
 </body></html>
