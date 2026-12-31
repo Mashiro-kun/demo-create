@@ -410,7 +410,16 @@ rotate_group(_b, IP, math.radians(40 if COMPACT else 28))
 
 # -------------------------------------------------------------- optional: 14.5" 32:9 strip touchscreen in front of the centre monitor
 import os as _os
-if _os.environ.get("STRIP"):
+if _os.environ.get("STRIP") == "big":
+    # 15.6" 16:9 touch monitor laid back like a drafting table
+    LS = math.radians(58)
+    SCN = Vector((0.0, 0.33, DZ + 0.075))
+    NRM = Vector((0, -math.cos(LS), math.sin(LS)))
+    obox("strip_body", (0.36, 0.012, 0.225), SCN - NRM * 0.008, M_BLACK, rot_x=-LS, bevel=0.004)
+    screen_plane("strip_screen", 0.345, 0.194, SCN - NRM * 0.0005, LS, ui_image("big_img", 1600, 900, 62, "logs"), 1.3)
+    obox("strip_stand", (0.22, 0.12, 0.012), (0.0, 0.37, DZ + 0.006), M_BLACK, bevel=0.003)
+    obox("strip_leg", (0.06, 0.012, 0.11), (0.0, 0.41, DZ + 0.05), M_BLACK, rot_x=-math.radians(30), bevel=0.002)
+elif _os.environ.get("STRIP"):
     LS = math.radians(35)
     SCN = Vector((0.0, 0.345, DZ + 0.072))
     NRM = Vector((0, -math.cos(LS), math.sin(LS)))
