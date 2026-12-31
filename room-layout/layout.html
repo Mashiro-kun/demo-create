@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+body{margin:0;background:#141414;font-family:"WenQuanYi Zen Hei",sans-serif;color:#eee}
+.wrap{width:1100px;padding:28px 36px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:2px}
+.sub{color:#aaa;font-size:14px;margin-bottom:12px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:15px;margin-top:10px}
+.legend b{color:#d4a55a}
+.note{font-size:13px;color:#999;margin-top:12px;line-height:1.6}
+</style></head><body><div class="wrap">
+<h1>洋室5.8帖　レイアウト案</h1>
+<div class="sub">ダブルベッド＋ゲーミングデスク＋昇降デスク＋チェア＋背の高い本棚／黒で統一　縮尺 1マス = 50cm</div>
+<svg width="1020" height="700" viewBox="0 0 1020 700" font-family="WenQuanYi Zen Hei">
+ <defs>
+  <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse">
+   <path d="M100 0H0V100" fill="none" stroke="#ffffff10" stroke-width="1"/></pattern>
+  <pattern id="wood" width="40" height="12" patternUnits="userSpaceOnUse">
+   <rect width="40" height="12" fill="#3a3129"/><path d="M0 12H40" stroke="#2e2620" stroke-width="1"/></pattern>
+  <linearGradient id="blk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2b2b"/><stop offset="1" stop-color="#161616"/></linearGradient>
+ </defs>
+ <g transform="translate(110,60)">
+  <!-- floor (360x290cm, 2px/cm) with closet cut -->
+  <path d="M0 0H550V210H720V580H0Z" fill="url(#wood)"/>
+  <path d="M0 0H550V210H720V580H0Z" fill="url(#grid)"/>
+  <!-- closet -->
+  <rect x="550" y="0" width="170" height="210" fill="#5a4a38" stroke="#e9e9e9" stroke-width="10"/>
+  <text x="635" y="100" fill="#e8d8c0" font-size="18" text-anchor="middle">クローゼット</text>
+  <text x="635" y="125" fill="#bba" font-size="13" text-anchor="middle">（扉の前は空けておく）</text>
+  <rect x="552" y="212" width="166" height="80" fill="#d4a55a14" stroke="#d4a55a55" stroke-dasharray="6 5"/>
+  <!-- pillar -->
+  <rect x="510" y="210" width="40" height="40" fill="#000"/>
+  <!-- walls -->
+  <path d="M0 0H550V210H720V580H0Z" fill="none" stroke="#e9e9e9" stroke-width="10"/>
+  <!-- window left wall -->
+  <rect x="-7" y="260" width="14" height="160" fill="#7fb7d8"/>
+  <text x="-20" y="345" fill="#7fb7d8" font-size="16" text-anchor="end">窓</text>
+  <!-- door right wall -->
+  <rect x="714" y="370" width="12" height="170" fill="#141414"/>
+  <path d="M720 540 L550 540 A170 170 0 0 1 720 370" fill="#ffffff10" stroke="#bbb" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="745" y="460" fill="#bbb" font-size="16">ドア</text>
+  <text x="745" y="480" fill="#888" font-size="12">（廊下）</text>
+
+  <!-- free walkway -->
+  <rect x="285" y="255" width="260" height="190" rx="14" fill="#d4a55a10" stroke="#d4a55a40" stroke-dasharray="8 6"/>
+  <text x="360" y="400" fill="#d4a55a" font-size="15" text-anchor="middle">動線スペース</text>
+
+  <!-- double bed 140x195 -->
+  <rect x="6" y="6" width="280" height="390" rx="8" fill="url(#blk)" stroke="#555"/>
+  <rect x="16" y="16" width="260" height="370" rx="6" fill="#3d3d40"/>
+  <rect x="26" y="24" width="112" height="56" rx="10" fill="#5c5c62"/>
+  <rect x="154" y="24" width="112" height="56" rx="10" fill="#5c5c62"/>
+  <path d="M16 170H276V386H16Z" fill="#26262a"/>
+  <text x="146" y="250" fill="#fff" font-size="22" text-anchor="middle">ダブルベッド</text>
+  <text x="146" y="276" fill="#aaa" font-size="15" text-anchor="middle">140 × 195cm</text>
+
+  <!-- gaming desk 120x60 -->
+  <rect x="294" y="6" width="240" height="120" rx="4" fill="url(#blk)" stroke="#d4a55a" stroke-width="2"/>
+  <rect x="334" y="16" width="160" height="14" rx="3" fill="#0a0a0a" stroke="#666"/>
+  <rect x="320" y="30" width="190" height="4" fill="#d4a55a" opacity=".7"/>
+  <text x="414" y="78" fill="#fff" font-size="18" text-anchor="middle">ゲーミングデスク</text>
+  <text x="414" y="100" fill="#aaa" font-size="14" text-anchor="middle">120 × 60cm</text>
+  <!-- chair -->
+  <rect x="362" y="140" width="104" height="96" rx="22" fill="#1c1c1c" stroke="#777" stroke-width="2"/>
+  <rect x="372" y="206" width="84" height="22" rx="8" fill="#333"/>
+  <text x="414" y="185" fill="#eee" font-size="15" text-anchor="middle">チェア</text>
+
+  <!-- standing desk 120x60 -->
+  <rect x="300" y="454" width="240" height="120" rx="4" fill="url(#blk)" stroke="#d4a55a" stroke-width="2"/>
+  <rect x="312" y="470" width="18" height="90" fill="#0d0d0d"/><rect x="510" y="470" width="18" height="90" fill="#0d0d0d"/>
+  <text x="420" y="510" fill="#fff" font-size="18" text-anchor="middle">昇降デスク</text>
+  <text x="420" y="532" fill="#aaa" font-size="14" text-anchor="middle">120 × 60cm（電動）</text>
+  <path d="M414 240 Q 440 350 420 448" fill="none" stroke="#888" stroke-width="2" stroke-dasharray="4 5" marker-end="url(#)"/>
+  <text x="430" y="300" fill="#999" font-size="12">椅子は移動して共用</text>
+
+  <!-- tall bookshelf 80x30 -->
+  <rect x="6" y="514" width="160" height="60" fill="url(#blk)" stroke="#d4a55a" stroke-width="2"/>
+  <path d="M46 514V574M86 514V574M126 514V574" stroke="#444" stroke-width="2"/>
+  <text x="86" y="502" fill="#fff" font-size="15" text-anchor="middle">黒の縦長本棚 80×30cm</text>
+  <!-- slim rack 40x30 -->
+  <rect x="176" y="514" width="80" height="60" fill="url(#blk)" stroke="#d4a55a" stroke-width="2"/>
+  <text x="216" y="550" fill="#ddd" font-size="12" text-anchor="middle">スリム棚</text>
+  <text x="216" y="566" fill="#999" font-size="11" text-anchor="middle">40×30</text>
+
+  <!-- clearance labels -->
+  <path d="M200 400V508" stroke="#d4a55a" stroke-width="1.5"/>
+  <text x="208" y="450" fill="#d4a55a" font-size="13">通路 約55cm</text>
+  
+
+  <!-- dimensions -->
+  <path d="M0 615H720" stroke="#888"/><path d="M0 605V625M720 605V625" stroke="#888"/>
+  <text x="360" y="640" fill="#aaa" font-size="15" text-anchor="middle">約 360cm</text>
+  <path d="M-55 0V580" stroke="#888"/><path d="M-65 0H-45M-65 580H-45" stroke="#888"/>
+  <text x="-62" y="160" fill="#aaa" font-size="15" text-anchor="middle" transform="rotate(-90 -62 160)">約 290cm</text>
+ </g>
+</svg>
+<div class="legend">
+ <div><b>ベッド</b>：窓を横にして左上の角へ。ヘッドボードは収納付きの黒いものを</div>
+ <div><b>ゲーミングデスク</b>：上の壁に配置。モニターアームを使えば奥行き60cmでも十分</div>
+ <div><b>昇降デスク</b>：下の壁に配置。ドアの開閉範囲には入りません</div>
+ <div><b>本棚</b>：ベッドの足元に、奥行き30cmの縦長の黒い棚を2台</div>
+</div>
+<div class="note">※ 寸法は間取り図から見積もったものです（5.8帖 ≒ 9.4㎡）。実際の幅・奥行き、窓とドアの位置を測ってから購入してください。<br>
+※ ダブルベッドとデスク2台を入れると、空いている床は中央の動線だけになります。狭く感じる場合は、ゲーミングデスクと昇降デスクを1台にまとめる（昇降デスクでゲームもする）のがおすすめです。</div>
+</div></body></html>
