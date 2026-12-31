@@ -408,6 +408,17 @@ screen_plane("ipad_screen", 0.235, 0.163, IP + Matrix.Rotation(-ILEAN, 3, "X") @
              ui_image("ipad_img", 1000, 700, 55, "code"), 1.1)
 rotate_group(_b, IP, math.radians(40 if COMPACT else 28))
 
+# -------------------------------------------------------------- optional: 14.5" 32:9 strip touchscreen in front of the centre monitor
+import os as _os
+if _os.environ.get("STRIP"):
+    LS = math.radians(35)
+    SCN = Vector((0.0, 0.345, DZ + 0.072))
+    NRM = Vector((0, -math.cos(LS), math.sin(LS)))
+    obox("strip_body", (0.37, 0.014, 0.118), SCN - NRM * 0.008, M_BLACK, rot_x=-LS, bevel=0.004)
+    screen_plane("strip_screen", 0.345, 0.097, SCN - NRM * 0.0005, LS, ui_image("strip_img", 1600, 450, 61, "logs"), 1.4)
+    obox("strip_stand", (0.12, 0.08, 0.012), (0.0, 0.37, DZ + 0.006), M_BLACK, bevel=0.003)
+    obox("strip_leg", (0.05, 0.012, 0.06), (0.0, 0.39, DZ + 0.035), M_BLACK, rot_x=-math.radians(20), bevel=0.002)
+
 # -------------------------------------------------------------- keyboard (slim, graphite)
 KC = Vector((-0.07 if COMPACT else -0.11, 0.15, DZ + 0.004))
 KT = math.radians(3)
